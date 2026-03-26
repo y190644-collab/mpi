@@ -1,0 +1,376 @@
+
+\subsection{\SystemName Overview}
+In this work, we redesign the intra-node collectives from the perspective of memory access at the algorithm and implementation level.
+Figure~\ref{YHCCLsoftwarefeatures} shows the overall design of \SystemName.
+At the algorithm level, we minimize the copy overhead of the shared memory reductions, eliminate the inter-NUMA memory, reduce the impact of synchronization overhead (Section~\ref{sec:ma_reduce}), and
+% leverage physical split/common L3 cache or socket architecture for two-level reduction hierarchy and
+switch between algorithms on different cases (Section~\ref{sec:Implementation}).
+At the implementation level, we design an adaptive non-temporal hint implementation for pipelined collective to lower the impact of the RFO overhead (Section~\ref{section:CacheHint}).
+Putting it all together, we integrate the two-level designs into our collective communication library (namely \SystemName) to improve the MPI collectives.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\linewidth]{./figure/YHCCLarchitecture.pdf}
+    \caption{\SystemName overview.}
+    \vspace{-0.4cm}
+    \label{YHCCLsoftwarefeatures}
+\end{figure}
+
+
+\section{Movement-avoiding Reduction Algorithms} \label{sec:ma_reduce}
+\label{MAalgorithms}
+
+%Section~\ref{observation} has shown that redundant data movements and inter-NUMA memory reference of current reduction collectives.
+This section addresses the issues of redundant data movements and expensive inter-socket memory accesses by formalizing the optimization problem and instantiating our reduction algorithms.
+
+\subsection{Sliced Reduction Problem}
+Assuming there are $p$ processes, we formalize a sliced reduction problem based on shared memory where the sending buffer is chunked into $p$ slices.
+We define $s_{i,j}$ to represent the $j$th slice within process $i$'s sending buffer, where $i,j \in \{1,2,...,p\}$, and define a group of slices $G_i=\{s_{1, i},s_{2, i},...,s_{p, i}\}$.
+Each data slice sizes $I=s/p$.
+The reduction result of the $i$th slice is the sum of slices in $G_i$. 
+Since the reduction operation has two inputs and one output, any reduction combination of $p$ slices is a binary tree.
+Thus, any reduction combination on $G_i$ can be defined as a reduction tree $T_i=[T_{i,1}, T_{i,2},..., T_{i,p-1}]$.
+In $T_i$, there are $p-1$ nodes that represent a reduction sequence.
+Node $T_{i,j}=[r,a,b]$ is a reduction operation where $ r\in \{1,2,..,p\}$, $a,b \in \{1,2,...,j-1\} \cup G_i $, and $ a\neq b$.
+The process $r$ executes the reduction, $a,b$ represent the operands, and the reduction result is stored on the shared memory.
+If $a\equiv s_{x, i} \in G_i$, it means one operand of the reduction is the $i$th slice in the sending buffer of process $x$.
+If $a \in \{1,2,..,j-1\}$, it means one operand of the reduction is the result of the reduction $T_{i, a}$ in the shared memory.
+
+%Based on this, we represent the copy data access volume required by $T_{i,j}=[r, a, b]$ as follows:
+Then, the copy data access volume required by $T_{i,j}=[r, a, b]$ can be calculated. 
+\begin{equation}
+\scriptsize
+\label{DAVTij}
+ V(T_{i,j})=\left\{
+	\begin{aligned}
+	0 & \quad (a \notin G_i | a=s_{r,i})&\& (b \notin G_i | b=s_{r,i}) \\
+	2\cdot I &\quad  (a \in G_i \& a \neq s_{r,i})&\& (b \notin G_i | b=s_{r,i})\\
+	2\cdot I &\quad  (a \notin G_i | a=s_{r,i})&\& (b\in G_i \& b \neq s_{r,i})\\
+	2\cdot I+2\cdot I &\quad (a \in G_i \& a \neq s_{r,i})&\& (b\in G_i \& b \neq s_{r,i})\\
+	\end{aligned}
+	\right
+	.
+\end{equation}
+%In the Formula~\eqref{DAVTij}, 
+where condition $(a \notin G_i | a=s_{r, i})$ denotes that one operand of reduction $T_{i,j}$ comes from shared memory, 
+which is the result of its previous reduction, or the operand is the slice $i$ in the sending buffer 
+of process $r$, and process $r$ is responsible for executing $T_{i,j}$.
+In this case, the reduction process $r$ can directly read the operand without extra copies. 
+$(a\in G_i \& a \neq s_{r, i})$ denotes that 
+one operand of $T_{i,j}$ is the $i$th slice in the sending buffer that does not belong to the process $r$.
+Thus, the slice must be copied to shared memory before process $r$ uses it.
+Each copy operation has one load and store operation and requires a DAV of $2\cdot I$.
+
+Next, we define any algorithm for sliced reduction based on shared memory as a sequence of $p$ reduction trees $[T_1, T_2,..., T_p]$, 
+which meets the following constraints:
+\begin{equation}
+\scriptsize
+C=\left\{
+	\begin{aligned}
+		& j \in \{1,2,...,p-1\}    \\
+		& i,(T_{i,j}^r)\in \{1,2,...,p\} \\
+		& \forall i \forall j  (T_{i,j}^a), (T_{i,j}^b)\in \{1,2,...,j-1\} \cup G_i \\
+		& \forall i  (\cap_{j=1}^{p-1} ({T_{i,j}^a}\cup {T_{i,j}^b}))= \phi
+	\end{aligned}
+	\right 
+	.
+\end{equation}
+where $T_{i,j}^r$, $T_{i,j}^a$, and  $T_{i,j}^b$ are the elements of reduction node $T_{i,j}\equiv[r,a,b]$.
+%in previous contents.
+The third constraint means that both operands of each reduction operation come from a previous reduction's result or a slice in sending buffer.
+The fourth constraint means that for each reduction tree, all reduction operands (number $2\cdot (p-1)$) are different from each other. 
+As the length of set $\big|\{1,2,...,(p-1)-1\} \cup G_i \big| =p-2+p=2\cdot (p-1)$, 
+the fourth constraint ensures that there are $2\cdot (p-1)$ non-roots in a binary tree.
+With the root node, there are a total of $p$ leaves and $p-1$ non-leaves, 
+where $p$ is the number of slices in the sending buffer and $(p-1)$ is the number of reduction nodes.
+The constraints can express any reduction algorithm.
+% for the sliced reduction problem, such as 
+For example, the \DPML reduction~\cite{bayatpour2017scalable} can be formalized 
+as $[T^{\DPML}_1, T^{\DPML}_2,..., T^{\DPML}_p]$, where $T^{\DPML}_i=\big [[i,s_{1, i},s_{2, i}],[i,1,s_{3, i}],...,[i,p-2,s_{p, i}]\big ]$.
+% and the \RG tree-based reduction ~\cite{jain2018framework} (each binary tree is same and $T^{\RG}_i$ can be derived from the communication tree).
+
+The optimization problem is to find a solution $X$ satisfying,
+\begin{equation}
+\scriptsize
+\begin{split}
+	&MIN \sum_{i=1}^{p} \sum_{j=1}^{p-1} V(T_{i,j}). \\
+	&S.t.\ \forall  X\equiv[T_1,T_2,...,T_p] \rightarrow C(X)=True
+\end{split}
+\end{equation}
+The optimization goal is to minimize the total copy of all reduction nodes in all trees. 
+%Equation~\eqref{DAVTij} shows that the \DPML requires a copy DAV of $V_{\DPML} = 2\cdot s\cdot (p-1)$.
+%However, in~\cite{bayatpour2017scalable}, the entire sending buffer is copied to shared memory, resulting in $V_{\DPML} = 2\cdot s\cdot p$, which incurs more copy than necessary.
+% The copy data access volume of the \RG tree-based reduction can also be calculated with Equation~\eqref{DAVTij}, which indicates that the leaf nodes in the communication tree requires data copy. 
+Figure~\ref{MAcoreidea} has shown that the core idea of our design is to change the reduction order and 
+let each reduction node use the operands from shared memory or \textit{local memory} as much as possible.
+% by changing the reduction order and the process-calculation binding.
+Then, we have to solve the optimization problem and reach an optimal solution. 
+
+
+% \begin{figure}[t!]
+%     %\vspace{-0.4cm}
+%     \centering
+%     \includegraphics[width=0.65\linewidth]{./figure/ring_reduce_scatter}
+%     %\vspace{-0.4cm}
+%     \caption{Demonstrating the Ring reduce-scatter algorithm with three processes (Ra, Rb, and Rc).}
+%     \label{ring_RS}
+%     %\vspace{-0.4cm}
+% \end{figure}
+
+
+%\subsection{An Optimal Algorithm For Sliced Reduction Problem}
+\subsection{Solving the Optimization Problem}
+\begin{figure}[t]
+    %\vspace{-0.4cm}
+    \centering
+    \includegraphics[width=0.8\linewidth]{./figure/OPT_algorithm.pdf}
+    \caption{Reduction tree $T_i$ of proposed algorithm $[T_1,T_2,...,T_p]$.}
+    \vspace{-0.4cm}
+    \label{OptimalAlgorithm}
+    % \vspace{-0.2cm}
+\end{figure}
+%基于idea，本文所提的算法[T_1,T_2,...,T_p]中T_i的规约树如图所示，
+%Based on the core idea, we 
+This section proposes our algorithm $A'=[T_1, T_2,..., T_{p-1}]$, reaching a reduction tree of $T_i$ (Figure~\ref{OptimalAlgorithm}). 
+The reduction has $p-1$ steps.
+For $T_{i,1}$, one operand comes from the \textit{local memory} of process $T_{i,1}^r$, and 
+the other operand is copied to shared memory before process $T_{i,1}^r$ reads it.
+For $T_{i,\{2,3..,p-1\}}$, their operands come either from shared memory or the \textit{local memory} of the reduction process.
+For each tree in $A'$, there is only one slice copy,
+and we can calculate the copy DAV of the algorithm ($V_{A'}=2\cdot I\cdot p = 2\cdot s$).
+Next, we prove that $2\cdot s$ is the minimal copy DAV of the sliced reduction problem.
+
+\begin{thm}
+For any reduction algorithm $X\equiv[T_1,T_2,..,T_p]$ satisfying the constraints $C(T_{i,j})=\mathbf{True}$,  there is $$\forall T_i \in X \rightarrow (\sum_{j=1}^{p-1} V(T_{i,j}) \ge 2\cdot I)$$.
+\end{thm}
+\begin{proof}
+From Equation~\ref{DAVTij}, $V(T_{i,j}) \in \{0,2\cdot I,4\cdot I\}$. 
+For any reduction tree $T_i$, there are $p-1$ reduction operations. 
+Thus, the minimum value of $\sum_{j=1}^{p-1} V(T_{i,j})$ is $0$. 
+The second minimum value is $2\cdot I$. 
+If $\sum_{j=1}^{p-1} V(T_{i,j}) \neq 0$, then we have $\sum_{j=1}^{p-1} V(T_{i,j}) \ge 2\cdot I$. 
+%We use a counter-proof to show this.
+
+We assume that there exists an algorithm $\hat{X}\equiv[\hat{T}_1,\hat{T}_2,..,\hat{T}_p]$ 
+that satisfies the constraints and makes $\exists \hat{T}_i \in \hat{X} \rightarrow (\sum_{j=1}^{p-1} V(\hat{T}_{i,j}) =0)$ hold. 
+For all reductions in $\hat{T}_i$, their operands come from shared memory or the \textit{local memory} of the reduction process. 
+But in the first reduction $\hat{T}_{i,1}$, 
+the shared memory has no data. Thus, both operands come from the \textit{local memory} of 
+process $\hat{T}_{i,1}^r$ to meet $V(\hat{T}_{i,1}) =0$, which means that $\hat{T}_{i,1}^a=\hat{T}_{i,1}^b$. 
+This violates the fourth constraint of the sliced reduction algorithm.
+And there is no sliced reduction algorithm $\hat{X}$ that makes 
+$\exists \hat{T}_i \in \hat{X} \rightarrow (\sum_{j=1}^{p-1} V(\hat{T}_{i,j}) =0)$ hold. 
+Therefore, for all sliced reduction algorithms $X$, 
+we have $\forall T_i \in X \rightarrow (\sum_{j=1}^{p-1} V(T_{i,j}) \ge 2\cdot I)$. The theorem is proved.
+\end{proof}
+According to the theorem, any reduction tree $T_i$ has $\sum_{j=1}^{p-1} V(T_{i,j}) \ge 2\cdot I$.
+Thus any algorithm $A$ with $p$ trees has larger copy DAV than $p\cdot 2\cdot I=2\cdot s$, and 
+thus the proposed $A'$ is one of the optimal algorithms for solving the sliced reduction problem.
+Note that the MPI \Ring reduction based on send/recv is proved to be bandwidth-optimal reduction algorithm~\cite{patarasuk2009bandwidth}.
+However, in a shared memory node, its copy DAV is not minimal.
+This is because each MPI\_send/\_recv in each step still involves a least one data copy.
+Thus, there is $V_{\Ring} \ge 2\cdot (p-1)\cdot s$.
+While in algorithm $A'$, only the first step has data copy, other steps perform only computation.
+Next, we apply this to redesign the MPI reduction algorithms, including 
+\texttt{MPI\_Reduce\_scatter} (Section~\ref{sec:reduce_scatter}), 
+\texttt{MPI\_Allreduce} (Section~\ref{sec:all_reduce}), and 
+\texttt{MPI\_Reduce} (Section~\ref{sec:reduce}).
+
+\begin{figure}[t]
+    %\vspace{-0.4cm}
+    \centering
+    \includegraphics[width=1\linewidth]{./figure/movement_avoid_reduction.pdf}
+    \vspace{-0.4cm}
+    \caption{Movement-avoiding reduce-scatter among three processes (Ra, Rb, and Rc).}
+    \vspace{-0.4cm}
+    \label{MoveAvoidRS}
+    % \vspace{-0.2cm}
+\end{figure}
+
+\subsection{Movement-avoiding MPI Reduce-scatter} \label{sec:reduce_scatter}
+% In the optimal algorithm $A'$, we reconstruct the reduction tree to use the operands from the local address space rather than those from the remote memory. 
+% This facilitates us to avoid data copying between processes.
+Based on algorithm $A'$, 
+%we supplement the details of shared memory and do further optimization.
+we instantiate the movement-avoiding (MA) reduce-scatter algorithm in Figure~\ref{MoveAvoidRS}.
+% demonstrates our movement-avoiding (MA) reduce-scatter algorithm.
+%The whole reduction is the same with $A'$, and the details of shared memory and receiving buffer are added.
+% Notations $p$, $s$, and $I$ are the same as the sliced reduction problem.
+The sending buffer is chunked into $p$ slices.
+There is a global shared memory sizing $s$ (i.e., the entire message), 
+and $I$ is the size of each slice ($I=\frac{s}{p}$). 
+
+Our reduction algorithm has three primary operations: \ding{172} copy, \ding{173} $A+=B$, and \ding{174} $C=A+B$, and requires $1+p-1=p$ steps.
+Figure~\ref{MoveAvoidRS} exemplifies that we have three processes, and thus 
+require three steps (S0-S2) for reduce-scatter. 
+The three reduction steps are: (S0) rank a/b/c copies the data slice of 2/3/1 into the shared memory;
+(S1) the rank a/b/c reduces (using $A+=B$) slice 3/1/2 to the shared memory;
+(S2) the rank a/b/c reduces (using $C=A+B$) slice 1/2/3 of the shared memory to the receiving buffer.
+Note that each rank operates its own receiving buffer in the operations $C=A+B$ during step S2.
+This is because the rank a/b/c will copy slice 2/3/1 to shared memory in S0, and the process-slice binding is fixed. 
+When dealing with a much larger message, our design performs reduce-scatter multiple times to keep the data slice sufficiently small to be cached. 
+%because increasing slice size $I$ will cause shared memory not to be cached. 
+
+
+From the perspective of data access volume (DAV), all algorithms for the sliced reduction problem contain $p\cdot (p-1)$ slice reduction operations; 
+each has two loads and one store, which requires a DAV of $3\cdot I$. 
+Thus we get the DAV of the algorithm $A'$ as $3\cdot I \cdot p\cdot (p-1) + \sum_{i=1}^{p} \sum_{j=1}^{p-1} V(T_{i,j})=s\cdot (3\cdot p -1)$.
+\begin{table}[]
+    \caption{Comparing DAV of reduce-scatter algorithms}
+    \vspace{-0.4cm}
+    \begin{tabular}{ll}
+    \toprule
+    Reduce-scatter algorithms                       & Data Access Volume per node                              \\ 
+    \midrule
+    \Ring~\cite{patarasuk2009bandwidth}                         & $5\cdot s \cdot (p-1)$                                         \\ 
+    \Raben~\cite{thakur2005optimization}                & $5\cdot s\cdot p \cdot (\frac{1}{2}+\frac{1}{4}+...+\frac{1}{p})$ \\ 
+    {\DPML~\cite{bayatpour2017scalable}} & $s\cdot (5\cdot p-1)$                                         \\ 
+    \SystemName (proposed)   & $s\cdot (3\cdot p-1)$                                         \\ 
+    \bottomrule
+    \end{tabular}
+    \label{rsCMP}
+    \vspace{-0.2cm}
+\end{table}
+We compare the DAV of the prior MPI reduce-scatter algorithms in Table~\ref{rsCMP}.
+Note that both \Ring and \Raben are built on the send/recv communication primitive. 
+%For the kernel-assisted MPI, there is a single memory copy in a point-to-point communication~\cite{gallego2016t}.
+In a step of the ring reduce-scatter, there is $2\cdot I$ or $3\cdot I$ DAV in one send/recv or reduction.
+The \Raben reduce-scatter half the message size in each step, and the number of steps is the logarithm of $p$.
+For \DPML, it copies the whole sending buffer to shared memory which needs at least $2\cdot s\cdot p$.
+Compared to \DPML, \SystemName can eliminate around 40\% unnecessary data movements and consumes only $p\cdot I$ shared memory.
+To summarize, the DAV of \SystemName is smaller than the other shared memory algorithms when using over two processes.
+This is due to the fact that our algorithm minimizes unnecessary data movements.  
+
+% \FIXEDReason{
+For large messages, the shared memory, sizing $p\cdot I$, may exceed the cache capacity. We prefer using a small slice size $I$ to perform reduction multiple times to keep the shared memory in the cache.
+Besides, on a multi-NUMA system, as the MA reduction uses only \textit{local memory} 
+%(allocated in the NUMA nearby the process~\cite{acacio2002owner,mucke2011analysis}) 
+and small slices of shared memory (suited in the cache), it can avoid accessing remote NUMA's physical memory.
+% }{
+% \subsubsection{Solving inter-NUMA data access}
+% In MA reduction, the shared memory sizes $p\cdot I$ and is repeatedly accessed.
+% On multi-socket systems, a large slice size $I$ will consume a large shared memory 
+% which may exceed the cache capacity and thus incur inter-NUMA memory accesses.
+% In this case, we prefer using a small slice size $I$ to perform reduction multiple rounds to keep the shared memory in the cache.
+% By doing this, we can avoid the inter-NUMA memory accesses, thus accessing data from the remote caches~\cite{acacio2002owner,mucke2011analysis}.  
+% %the data still passes through inter-socket links by CC-NUMA cache protocol~\cite{acacio2002owner,mucke2011analysis},
+% %but avoids inter-NUMA memory access.
+% %As the sending and receiving buffers are often allocated in the NUMA close to the CPU core, our algorithm avoids inter-NUMA memory access by only referents its sending/receiving buffers and small slices of shared memory.
+
+% For Hashmi's XPMEM-based reduction~\cite{hashmi2018designing}, 
+% each process directly touches the sending buffers of other processes.
+% When the work data set exceeds the cache capacity, a direct reference to other processes' address space may cause inter-NUMA memory access. 
+% Thus, on an $m$-NUMA system, each process directly referents the remote data of $\frac{m-1}{m} \cdot p$ processes in other sockets. 
+% For a large $s$, it causes about $s\cdot \frac{m-1}{m}\cdot p$ inter-NUMA DAV.
+ % }
+
+%\subsubsection{Socket-aware optimization}
+\cparagraph{Socket-aware optimization} For our MA reduction, using more processes will often endure an expensive synchronization overhead.
+This is because there exists a synchronization between every two neighboring steps.
+%Indeed, synchronization could become an issue when the processors have more cores.
+Thus, we present a socket-aware MA reduction algorithm to mitigate this overhead.
+%Since modern processors have multiple sockets, we leverage them to reduce synchronization and inter-socket data accesses.
+
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1\linewidth]{./figure/socket_aware_movement_avoid_reduction.pdf}
+    \vspace{-0.8cm}
+\caption{Two-level reduce-scatter on 4 processes (m=2 sockets, each has n=2 processes).}
+    \label{Twolevel}
+    \vspace{-0.4cm}
+\end{figure}
+
+Figure~\ref{Twolevel} demonstrates the socket-aware MA reduction on $p=4$ processes (divided into $m=2$ sockets),
+where the sending buffer is chunked into four slices.
+In the socket-aware design, the first step is performing MA reduction with slice size $I=2\cdot s/p$, 
+and we get the local reduction result of each socket.
+There need $p/m-1$ times synchronizations.
+In the second step, each rank performs reductions on the corresponding slices and 
+then stores the final result in shared memory or its receiving buffer.
+There requires one synchronization.
+
+In the first step, there are $m$ intra-socket MA reductions, 
+and each works on $p/m$ processes and message size $s$.
+So there is a DAV of $m \cdot s \cdot (3\cdot \frac{p}{m} -1)=s\cdot (3\cdot p - m)$.
+In the second step, $m$ socket incurs $m-1$ reduction, 
+and thus there is a DAV of $(m-1)\cdot(3\cdot \frac{s}{p}\cdot p)=3\cdot s\cdot (m-1)$.
+The total DAV is $s\cdot (3\cdot p-m)+3\cdot s\cdot (m-1)=s\cdot (3\cdot p+2\cdot m-3)$.
+Notice that the socket-aware design has a slightly larger DAV
+but fewer synchronization ($p/m$) than the pure MA reductions ($p-1$). 
+
+
+\subsection{Movement-avoiding MPI All-reduce} \label{sec:all_reduce}
+Following the design of our reduce-scatter algorithm, we provide our design of movement-avoiding all-reduce algorithm.
+% The messages are chunked into slices with maximum size $I$, where $p$ slices form a group.
+Our algorithm first performs reduce-scatter with MA reduce-scatter and stores the result on the shared memory, 
+and then each rank copies the result to their receiving buffers.
+Copying the reduction result to the receiving buffer requires a DAV of $2\cdot s \cdot p$ per node. 
+As the DAV of the socket-aware reduce-scatter is $s\cdot (3\cdot p+2\cdot m-3)$, 
+we get the DAV of the all-reduce algorithm as $s\cdot (5\cdot p+2\cdot m-3)$.
+
+Table~\ref{ARCMP} compares the DAV of different all-reduce algorithms.
+The \RG all-reduce is a pipelined tree algorithm, 
+and parameter $k$ is the branching degree of reduction.
+In the first step of the \RG all-reduce, the children processes copy data to the shared memory, and then the parent rank reduces the data.
+For other steps, the parent directly reduces the data on the shared memory.
+After reduction, all ranks copy their results to receiving buffer.
+Thus, the DAV of the \RG all-reduce algorithm is 
+$(2\cdot s\cdot k+3\cdot s\cdot k)(\frac{p}{k+1})+(3\cdot s\cdot k(\frac{p}{(k+1)^2}+\frac{p}{(k+1)^3}+...+\frac{p}{p}))+(2\cdot s\cdot p)$.
+When $p \ge 4$, our all-reduce has a smaller DAV than the other algorithms.
+
+% \begin{figure}[h]
+%     %\vspace{-0.4cm}
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{./figure/movement_avoid_allreduce.pdf}
+%     \vspace{-0.4cm}
+%     \caption{Movement-avoiding all-reduce on three processes.}
+%     \vspace{-0.4cm}
+%     \label{socketawareMoveAvoidAR}
+%     %\vspace{-0.2cm}
+% \end{figure}
+\begin{table}[]
+    %\caption{Comparison of data access volume of the all-reduce algorithms}
+    \caption{Comparing DAV of the all-reduce algorithms}
+    \vspace{-0.4cm}
+    \begin{tabular}{ll}
+        \toprule
+        All-reduce algorithms                                        & Data Access Volume per node                             \\ \midrule
+        \Ring~\cite{patarasuk2009bandwidth}          & $7\cdot s\cdot (p-1)$                                         \\ 
+        \Raben~\cite{thakur2005optimization}  & $7\cdot s\cdot p\cdot (\frac{1}{2}+\frac{1}{4}+...+\frac{1}{logp})$ \\ 
+        \DPML~\cite{bayatpour2017scalable}          & $s\cdot (7\cdot p-1)$                                         \\ 
+        \RG~\cite{jain2018framework}               & $s\cdot p\cdot (\frac{5\cdot k}{k+1}+\frac{3\cdot k}{(k+1)^2}+...+\frac{3\cdot k}{p} +2)$               \\
+        % \SystemName                                      & $s\cdot (5\cdot p-1)$                                         \\ \hline
+        \SystemName (MA reduction)                                     & $s\cdot (5\cdot p-1)$                                         \\ 
+        \SystemName (socket-aware MA)                                     & $s\cdot (5\cdot p+2\cdot m-3)$                                         \\ 
+        \bottomrule
+    \end{tabular}
+    \label{ARCMP}
+    \vspace{-0.2cm}
+\end{table}
+
+\subsection{Movement-avoiding MPI Reduce} \label{sec:reduce}
+Based on our reduce-scatter design, 
+we present the movement-avoiding reduce algorithm.
+Our algorithm first performs a socket-aware MA reduce-scatter to shared memory, 
+and then the root rank copies the result from the shared memory to the receiving buffer.
+The DAV of our reduce algorithm is  ($s\cdot (3\cdot p+2\cdot m-3)+2\cdot s=s\cdot (3\cdot p+2\cdot m-1)$).
+Table~\ref{RCMP} compares the DAV of different reduce algorithms.
+When $m << p$, we see that our reduce algorithm has a smaller DAV when $p\ge 4$.
+\begin{table}[]
+    %\caption{Comparison of data access volume of the reduce algorithms}
+    \caption{Comparing DAV of reduce algorithms}
+    \vspace{-0.4cm}
+    \begin{tabular}{ll}
+    \toprule
+    Reduce Algorithms                                       & Data Access Volume per node                                                             \\ 
+    \midrule
+    \DPML~\cite{bayatpour2017scalable} & $s\cdot (5\cdot p+1)$                                                                            \\ 
+    \RG~\cite{jain2018framework}       & $s\cdot p\cdot (\frac{5\cdot k}{k+1}+\frac{3\cdot k}{(k+1)^2}+...+\frac{3\cdot k}{p})$                \\ 
+        \SystemName (MA reduction)                                     & $s\cdot (3\cdot p+1)$                                         \\
+    \SystemName (socket-aware MA)                                            & $s\cdot (3\cdot p+2\cdot m-1)$                                                                           \\ 
+    \bottomrule
+    \end{tabular}
+    \label{RCMP}
+    \vspace{-0.4cm}
+    \end{table}

@@ -1,0 +1,475 @@
+\section{Performance Evaluation} \label{sec:exp}
+This section compares the movement-avoiding collectives with state-of-the-art algorithms, and
+then evaluates adaptive collectives with fine-grained NT stores.
+It also compares \SystemName with state-of-the-art MPIs and real-life applications.  
+%and apply it to real applications.
+
+\cparagraph{Experimental setup} 
+\label{Experimentalsetup}
+%The work in this paper is implemented as a component of the Open MPI MCA coll component.
+% YHCCL is an MCA coll component of Open MPI developed by authors, and it is binary compatible with MPI applications.
+Three computing clusters with shared memory multi-cores are used to evaluate the performance of \SystemName. 
+\begin{itemize}
+    \item NodeA: AMD EPYC 7452 x2 64 cores, with shared $256$ MB non-inclusive L3 cache, $512$ KB inclusive L2 cache per core, 16 DDR4-3200 memory channels, and 4x 16 GT/s xGMI bus~\cite{velten2022memory}. Intel ONE API 2022 with the CMA module.
+    \item NodeB: Intel Xeon Platinum 8163 x2 48 cores with shared $66$ MB non-inclusive L3 cache, inclusive $1$ MB L2 cache per core ~\cite{Intelskylakearch}, 12 DDR4-2666 memory channels and 3x 10.4 GT/s UPI bus. Intel ONE API 2022 with the CMA module.
+    \item Cluster C: Each node has two Intel Xeon E5-2692 v2, with 24 cores, shared $60$ MB inclusive L3 cache. Open MPI 4.1.3 based on UCX 1.8.0; GCC 10.2.0; Pytorch 1.10; Horovod 0.20.1.
+\end{itemize}
+We use both the OSU MPI benchmark suite~\cite{OSUMPI} and real-life applications to evaluate \SystemName.
+The two applications are Adaptive Mesh Refinement Mini-App (MiniAMR) 
+and the training of distributed deep neural networks (DNNs) applications.
+
+\subsection{Evaluating Movement-avoiding Collectives}
+%MA reduction is an optimal reduction algorithm with minimal data copy and solving inter-NUMA memory access.
+Figure~\ref{exp1a} compares the (socket-aware) MA reduce-scatter with Ring~\cite{patarasuk2009bandwidth}, 
+Rabenseifner~\cite{thakur2005optimization}, and DPML~\cite{bayatpour2017scalable} reduce-scatter over various message sizes.
+%Figure~\ref{exp1a} shows the comparison result.
+We have turned these algorithms' parameters (slice size and branch degree) to have their best performance on the NodeA.
+%There is a parameter for DPML: the reduction slice size. 
+For example, 
+%we have to tune the reduction slice size for DPML and empirically show that 
+we select the best reduction size to be 8KB for DPML. 
+%We have tried different parameters of DPML to get the best reduction size is 8KB.
+Our MA reduction has a maximum slice size of $256$KB on NodeA and $128$KB on NodeB.
+Figure~\ref{exp1a} shows the algorithms' relative time overhead to the socket-aware MA algorithm.
+%due to the large span of time on different message sizes. 
+%The time overhead of the socket-aware MA reduce-scatter algorithm is the baseline, and the sheet below shows its overhead.
+We see that the MA reduce-scatter and socket-aware design have significant performance advantages for messages larger than 64KB.
+The socket-aware MA reduce-scatter shows an average 4.18x, 3.8x, 3.6x speedup on NodeA and 2.21x, 1.8x, 2.47x on NodeB 
+compared to DPML, Ring, Rabenseifner.
+% on NodeA and  algorithms on the geometric mean of different message sizes on NodeA(NodeB).
+These performance improvements are due to the MA reduction minimizing the data copy, 
+which can use private data and a small volume of shared memory.
+For small messages, the MA designs suffer from synchronization, and 
+the Rabenseifner algorithm has an advantage because it has a logarithmic step number.
+% It is because there is $p$ synchronization on the MA reduce-scatter and $\frac{p}{m}+1$ ($m$ is the number of the sockets) synchronization on the socket-aware MA design.
+% Besides, we test the synchronization overhead by removing all memory copies and reducing operations on socket-aware MA design.
+% The result on NodeA shows that there are 42.27\%, 19.72\%and 1.47\% synchronization overhead on 16KB, 1MB, and 256MB message. 
+\begin{figure}[!t]
+    \vspace{-0.4cm}
+    \subfloat[NodeA, p=64]{\includegraphics[width=0.5\linewidth]{./figure/exp1_NODEA_RS.pdf}}
+    \subfloat[NodeB, p=48]{\includegraphics[width=0.5\linewidth]{./figure/exp1_NODEB_RS.pdf}}
+    \vspace{-0.4cm}
+    \caption{Reduce-scatter algorithm comparison.}
+    \label{exp1a}
+    \vspace{-0.4cm}
+\end{figure}
+
+Figure~\ref{exp1b} shows how our socket-aware MA all-reduce performs compared with Ring~\cite{patarasuk2009bandwidth}, 
+Rabenseifner~\cite{thakur2005optimization}, DPML~\cite{bayatpour2017scalable} and RG~\cite{jain2018framework}.
+% and the results are shown in Figure~\ref{exp1b}..
+For the RG all-reduce, the branching degree in a socket is set to $2$, and the slice size is set to $128$KB.
+We see that our algorithm has a significantly smaller overhead for large messages.
+RG and Rabenseifner all-reduce have logarithmic steps and perform well for messages smaller than $128$KB.
+% \vspace{-1cm}
+\begin{figure}[!t]
+    \vspace{-0.4cm}
+    \subfloat[NodeA, p=64]{\includegraphics[width=0.5\linewidth]{./figure/exp1_NODEA_AR.pdf}}
+    \subfloat[NodeB, p=48]{\includegraphics[width=0.5\linewidth]{./figure/exp1_NODEB_AR.pdf}}
+    \vspace{-0.4cm}
+    \caption{All-reduce algorithm comparison.}
+    \label{exp1b}
+    \vspace{-0.4cm}
+\end{figure}
+Figure~\ref{exp1c} shows how our socket-aware MA reduce compared with DPML~\cite{bayatpour2017scalable} 
+and RG~\cite{jain2018framework}.
+% shown in Figure~\ref{exp1c}.
+%Figure~\ref{exp1c} shows the relative time overhead to socket-aware MA reduce.
+The proposed algorithm has an advantage for messages larger than $64$KB on NodeA and $128$KB on NodeB.
+\begin{figure}[!t]
+    \vspace{-0.4cm}
+    \subfloat[NodeA, p=64]{\includegraphics[width=0.5\linewidth]{./figure/exp1_NODEA_R.pdf}}
+    \subfloat[NodeB, p=48]{\includegraphics[width=0.5\linewidth]{./figure/exp1_NODEB_R.pdf}}
+    \vspace{-0.4cm}
+    \caption{Reduce algorithm comparison.}
+    \label{exp1c}
+    \vspace{-0.4cm}
+\end{figure}
+
+To summarize, \SystemName outperforms other collectives on memory-intensive cases.
+This is mainly because \SystemName can eliminate redundant data copies and avoid inter-NUMA memory accesses.
+
+
+%\subsection{Evaluating the Collectives With Fine-grained NT Stores}
+\subsection{Evaluating Adaptive Collectives}
+%We have found the cache load and dirty data write-back significantly downgrade the memory access performance of current pipelined collectives, 
+%while current implementations fail to use NT stores properly.
+%We have two copy operations: \textit{t-copy} and \textit{nt-copy}.
+%Our adaptive collectives can identify the right case to use NT stores via \textit{adaptive-copy}.
+% and pass the information to \textit{Adaptive-copy}.
+%We compare the performance of \SystemName with \textit{adaptive-copy} to 
+%the same algorithms with \textit{t-copy}/\textit{nt-copy}, and \textit{memmove}.
+
+\begin{figure}[!t]
+    \vspace{-0.4cm}
+    \subfloat[NodeA, p=64, $I_{max}=$256KB]{\includegraphics[width=0.5\linewidth]{./figure/exp2_NODEA_AR.pdf}}
+    \subfloat[NodeB, p=48, $I_{max}=$128KB]{\includegraphics[width=0.5\linewidth]{./figure/exp2_NODEB_AR.pdf}}
+    \vspace{-0.4cm}
+    \caption{Evaluate adaptive all-reduce with adaptive-copy.}
+    \label{exp2a}
+    \vspace{-0.4cm}
+\end{figure}
+\begin{figure}[!t]
+    \vspace{-0.4cm}
+    \subfloat[NodeA, p=64, $I_{max}=$1MB]{\includegraphics[width=0.5\linewidth]{./figure/exp2_NODEA_Bcast.pdf}}
+    \subfloat[NodeB, p=48, $I_{max}=$1MB]{\includegraphics[width=0.5\linewidth]{./figure/exp2_NODEB_Bcast.pdf}}
+    \vspace{-0.4cm}
+    \caption{Evaluate adaptive broadcast with adaptive-copy.}
+    \label{exp2Bcast}
+    \vspace{-0.4cm}
+\end{figure}
+\begin{figure}[!t]
+    \vspace{-0.4cm}
+    \subfloat[NodeA, p=64, $I_{max}=$1MB]{\includegraphics[width=0.5\linewidth]{./figure/exp2_NODEA_AGT.pdf}}
+    \subfloat[NodeB, p=48, $I_{max}=$1MB]{\includegraphics[width=0.5\linewidth]{./figure/exp2_NODEB_AGT.pdf}}
+    \vspace{-0.4cm}
+    \caption{Evaluate adaptive all-gather with adaptive-copy.}
+    \label{exp2AGT}
+    \vspace{-0.4cm}
+\end{figure}
+
+Figure~\ref{exp2a} shows the relative time overhead of the optimized socket-aware MA all-reduce (\SystemName) compared to other implementations. 
+Comparing with \textit{nt-copy}, we observe that \textit{t-copy} performs better on small messages 
+when the cache is sufficient for collective operations. 
+But for large messages, there will be a cache capacity miss. 
+In this case, \textit{nt-copy} performs better.
+This is because it writes the data directly to memory, avoiding wasting memory bandwidth on cache loading and dirty data write-back.
+%Comparing \SystemName with both \textit{t-copy} and \textit{nt-copy}, 
+On one hand, \SystemName is consistent with the \textit{t-copy} for small messages, because 
+\SystemName uses \textit{t-copy} when the work data set is small. 
+One the other hand, \SystemName performs better than \textit{t-copy} and \textit{nt-copy} on large messages, 
+because \SystemName can properly identify the case to use the NT store for copy-ins and copy-outs. 
+%while the \textit{nt-copy} line in the figure uses the NT store on both \textit{copy-in} and \textit{copy-out}.
+
+
+The \textit{memmove} with threshold based on copy size performs worse than \textit{nt-copy} for large messages 
+because it cannot capture the memory access patterns of pipelined collectives.
+Our results show that \SystemName performs better than \textit{memmove} for large messages on NodeA and NodeB.  
+When it comes to the data access bandwidth, 
+the socket-aware all-reduce has a DAV of $s\cdot (5\cdot p+2\cdot m-3)$.
+Thus for \textit{memmove} at $256$ MB message on NodeA and NodeB, 
+the original socket-aware MA all-reduce has a DAB of $314.7$ and $281.8$ GB/s. 
+After enabling the adaptive NT stores, the DAB is improved to $416.2$ and $374.7$ GB/s.
+%The \SystemName identifies the memory access cases by the work data size of the collective algorithm, 
+%the system cache size, and the non-temporal flag to determine whether to use a non-temporal store. 
+Although pipelined collectives with \textit{memmove} can switch between temporal and non-temporal instructions, 
+the \textit{memmove} only utilizes the information of copy data size. 
+As a result, our adaptive design outperforms \textit{memmove} and other implementations.
+
+\SystemName switches from \textit{t-copy} to \textit{nt-copy} when $W > C$ and 
+non-temporal flag $t==1$ (shown in Algorithm~\ref{adaptivecopy} 
+and~\ref{MAreductionNT}). For socket-aware MA all-reduce, 
+the work data set $W=2\cdot s\cdot p + m\cdot p\cdot I_{max}$. 
+After solving $W > C$, we get $s > \frac{C - m\cdot p\cdot I_{max}}{2\cdot p}$.
+For NodeA and NodeB with non-inclusive L3 cache capacity $256$MB and $66$MB and 
+with a private L2 cache of $0.5$MB and $1$MB per core, we get $C=c'+p\cdot c''=294912/116736$ KB, 
+and $\frac{C - m\cdot p\cdot I_{max}}{2\cdot p}$ =$2176$/$1152$ KB.
+That is, on NodeA/NodeB, when the message size is larger than $2176$/$1152$KB, 
+\SystemName starts to use \textit{nt-copy} for non-temporal data.
+We see that there are improvements of \SystemName compared to \textit{t-copy} 
+starting from $2$MB on NodeA and $1$MB on NodeB in Figure~\ref{exp2a}.
+Thus, \SystemName identifies the right time to switch to the NT store.
+% Even though the formula $W > C$ is simple, it can be seen that \SystemName starts using the \textit{nt-copy} at the right time to choose the best performance on both small and large message cases.
+
+
+Figure~\ref{exp2Bcast} and Figure~\ref{exp2AGT} shows the relative timer overhead of adaptive pipelined broadcast/all-gather 
+(\SystemName) compared to \textit{t-copy}, \textit{nt-copy}, and \textit{memmove}.
+\SystemName outperforms \textit{memmove} significantly because broadcast and all-gather has no computation.
+%, thus more memory-intensive.
+For small messages, \textit{nt-copy} does not offer advantages, and for large messages, \textit{t-copy} is not beneficial. 
+\SystemName outperforms them in both cases due to the appropriate NT switching.
+%In detail, 
+% \textit{Adaptive-copy} uses \textit{nt-copy} when $W > C$ and $t==1$, and uses \textit{t-copy} in other cases.
+Compared with the current implementation with  \textit{memmove}, \SystemName performs better for 
+large messages via adaptive NT store, while the current  \textit{memmove}-based implementation failed to identify the cases to use NT instruction.
+% The results show that \SystemName has a better or equal performance than \textit{memmove} in almost all cases, demonstrating the effectiveness of \SystemName's adaptive approach.
+
+\begin{comment}
+The work data size for pipelined broadcast (Algorithm~\ref{pipebcast}) and all-gather (Algorithm~\ref{pipeallgather}) on NodeA/NodeB is $p\cdot s +2\cdot I_{max}$ and $s\cdot p + s\cdot p^2 + 2\cdot p\cdot I_{max}$, respectively. Therefore, for broadcast on NodeA/NodeB, when $p\cdot s +2\cdot I_{max} > C \Leftrightarrow s >\frac{C - 2\cdot I_{max}}{p} \rightarrow s > 4576/2389$ KB, \SystemName switches to NT store. Figure~\ref{exp2Bcast} shows that \SystemName outperforms both \textit{t-copy} and \textit{nt-copy} as predicated message size, indicating that \SystemName identifies the appropriate time to use NT store for broadcast on both systems.
+
+Similarly, for all-gather on NodeA/NodeB, when $s\cdot p + s\cdot p^2 + 2\cdot p\cdot I_{max} > C \Leftrightarrow s > \frac{C - 2\cdot p\cdot I_{max}}{(p+p^2)} \rightarrow s >70.8/48.7$ KB, \SystemName switches to NT store for non-temporal data. In Figure~\ref{exp2AGT}, after $70.8/48.7$ KB, the \SystemName becomes better than \textit{t-copy} line, demonstrating the effectiveness of \SystemName's adaptive approach for all-gather.
+\end{comment}
+
+% In summary, the original \textit{memmove} does not capture the memory access characteristics of the pipelined algorithms, resulting in poor performance.
+% Although there are errors, the \SystemName adaptively switches the underlying implementation and is almost always at optimal performance and can be useful in MPI implementation.
+
+%\subsection{Analysing data access bandwidth and efficiency of fine-grained cache hint optimization}
+% \subsection{Analyzing the fine-grained NT store optimization}
+% In previous experiments, we evaluate the optimization of all-reduce, broadcast, and all-gather.
+% In this part, we evaluate the data access efficiency of optimized collectives according to the measured data and the analysis in section~\ref{AnalysingPerformanceUpperBound}. 
+% We will show that the fine-grained NT store improves the data access efficiency to nearly 100\% compared to the original design. 
+% Previous analysis results show that upper bound performance is independent of message size when a message is large.
+% However, due to the synchronization overhead, the algorithm gets closer to the theoretical data access limit when the message size is larger.
+% We use the measured data with maximum message size to calculate the data access efficiency.
+
+% \cparagraph{Measuring the bandwidths of systems}
+% Table~\ref{systembandwidths} shows the bandwidths which are measured according to the method in section~\ref{AnalysingPerformanceUpperBound}. 
+% \begin{table}[]
+%     \caption{Tested Bandwidths on NodeA and NodeB}
+%     \vspace{-0.4cm}
+%     \begin{tabular}{|l|l|l|}
+%     \hline
+%     Bandwidths (MB/s)                                                                        & NodeA      & NodeB     \\ \hline
+%     Memory Load $B_{ML}$                                                                    & 273203.7   & 207751.1  \\ \hline
+%     Memory Store $B_{MS}$                                                                   & 174609.6   & 125055.3  \\ \hline
+%     Last Level Cache $B_{C}$                                                                & 3176505.8  & 2116522.1 \\ \hline
+%     \begin{tabular}[c]{@{}l@{}}Inter-socket links $B_{I}$\\ (single direction)\end{tabular} & 78220.6 & 28845.1   \\ \hline
+%     \end{tabular}
+%     \vspace{-0.2cm}
+%     \label{systembandwidths}
+% \end{table}
+% We noticed that memory load bandwidth is much higher than store bandwidth and inter-socket bandwidth is much slower then the memory bandwidth.
+
+%
+% \cparagraph{Analyzing the actual data access bandwidths of algorithms}
+% Figure~\ref{exp2a}, ~\ref{exp2Bcast}, and ~\ref{exp2AGT} show the overhead of the algorithms.
+% As a result, we get the actual data access bandwidth by dividing the memory accesses volume by the overhead, and table~\ref{actualNTbandwidths} shows the result.
+% All-reduce, broadcast, and all-gather data are measured on 256, 256, and 8 MB messages to lower the impact of synchronization.
+% \begin{table}[]
+%     \centering
+%     \caption{Actual data access bandwidths of algorithms (Original (\textit{memmove}) and optimized (\textit{nt-copy}) implementation) on NodeA and NodeB}
+%     \vspace{-0.4cm}
+%     \begin{tabular}{|l|c|c|c|}
+%         \hline
+%         \begin{tabular}[c]{@{}l@{}}Actual Bandwidth \\ (MB/s, Original)\end{tabular} & All-reduce & Broadcast & All-gather \\ \hline
+%         NodeA                                                                                     & 304994.7   & 173999.5  & 191245.2   \\ \hline
+%         NodeB                                                                                     & 255178.9   & 145023.1  & 153951.1   \\ \hline
+%         \end{tabular}
+        
+%     \begin{tabular}{|l|c|c|c|}
+%         \hline
+%         \begin{tabular}[c]{@{}l@{}}Actual Bandwidth \\(MB/s,  Non-temporal \\ Optimization)\end{tabular} & All-reduce & Broadcast & All-gather \\ \hline
+%         NodeA                                                                                         & 398284.3   & 305208.7  & 327993.4   \\ \hline
+%         NodeB                                                                                         & 316174.2   & 196099.6  & 197160.5  \\ \hline
+%     \end{tabular}
+%     \vspace{-0.2cm}
+%     \label{actualNTbandwidths}
+% \end{table}
+% As in the previous section, non-temporal implementations have significant advantages over pipelined algorithms when dealing with large messages.
+% It has obvious data access bandwidth improvement on each algorithm.
+% Different algorithms have different data access bandwidths because of their different utilization of cache, memory, and inter-socket links.
+
+%访存效率方面的分析注释掉
+% \cparagraph{Analyzing the upper bound data access bandwidths of algorithms}
+% Formulas~\ref{allreduceTheoraticalBandwidth},~\ref{BcastTheoraticalBandwidth}, and ~\ref{AgthTheoraticalBandwidth} show the upper bound bandwidths of socket-aware MA all-reduce, pipelined broadcast, and pipelined all-gather.
+% Table~\ref{PEAKbandwidths} shows their value according to the bandwidths in table~\ref{systembandwidths}.
+% \begin{table}[]
+%     \centering
+%     \caption{Upper bound data access bandwidths of algorithms on NodeA and NodeB}
+%     \vspace{-0.4cm}
+%     \begin{tabular}{|l|c|c|c|}
+%     \hline
+%     \multicolumn{1}{|c|}{\begin{tabular}[c]{@{}c@{}}Upper bound \\ data Access bandwidth\\ (MB/s)\end{tabular}} & All-reduce & Broadcast & All-gather \\ \hline
+%     NodeA                                                                                                       & 476471.4   & 322351.1  & 327676.9   \\ \hline
+%     NodeB                                                                                                       & 345291.1   & 219417.9  & 228621.4   \\ \hline
+%     \end{tabular}
+%     \vspace{-0.2cm}
+%     \label{PEAKbandwidths}
+% \end{table}
+
+% \cparagraph{Analyzing the data access efficiency of algorithms}
+% Table~\ref{BEfficiency} shows the efficiencies, by comparing the result in table~\ref{actualNTbandwidths} and table~\ref{PEAKbandwidths},
+% \begin{table}[]
+%     \centering
+%     \caption{Data access efficiencies of the algorithms}
+%     \vspace{-0.4cm}
+%     \begin{tabular}{|l|c|c|c|}
+%         \hline
+%         \multicolumn{1}{|c|}{\begin{tabular}[c]{@{}c@{}}Data Access Efficiency\\ (Original)\end{tabular}} & All-reduce & Broadcast & All-gather \\ \hline
+%         NodeA                                                                                             & 64.0\%     & 53.9\%    & 58.3\%     \\ \hline
+%         NodeB                                                                                             & 73.9\%     & 69.6\%    & 71.0\%     \\ \hline
+%         \end{tabular}
+
+%     \begin{tabular}{|l|c|c|c|}
+%         \hline
+%         \multicolumn{1}{|c|}{\begin{tabular}[c]{@{}c@{}}Data Access Efficiency\\ (Optimized)\end{tabular}} & All-reduce & Broadcast & All-gather \\ \hline
+%         NodeA                                                                                                              & 83.6\%     & 94.7\%    & 100.1\%    \\ \hline
+%         NodeB                                                                                                              & 91.6\%     & 89.3\%    & 86.2\%     \\ \hline
+%      \end{tabular}
+%      \vspace{-0.2cm}
+%      \label{BEfficiency}
+% \end{table}
+% It can be seen from table~\ref{BEfficiency} that the performance of non-temporal implementation under long messages is close to the theoretical upper bound and better than the original implementation.
+% This means that the RFO overhead significantly impacts the pipelined collective algorithms, which have a large amount of data writing, and non-temporal data storing solves the problem.
+
+
+\begin{figure*}[!t]
+    \vspace{-0.4cm}
+    \centering
+    \subfloat[Reduce-scatter, p=64]{\includegraphics[width=0.21\linewidth]{./figure/exp3_NODEA_RS.pdf}}
+    \subfloat[Reduce, p=64]{\includegraphics[width=0.20\linewidth]{./figure/exp3_NODEA_R.pdf}}
+    \subfloat[All-reduce, p=64]{\includegraphics[width=0.192\linewidth]{./figure/exp3_NODEA_AR.pdf}}
+    \subfloat[Broadcast, p=64]{\includegraphics[width=0.193\linewidth]{./figure/exp3_NODEA_Bcast.pdf}}
+    \subfloat[All-gather, p=64]{\includegraphics[width=0.198\linewidth]{./figure/exp3_NODEA_AGT.pdf}}
+    \vspace{-0.4cm}
+    \caption{Performance comparison between redesigned collectives and state-of-the-arts.}
+    \label{exp3a}
+    \vspace{-0.4cm}
+\end{figure*}
+\subsection{Comparing \SystemName With State-of-the-arts}
+\cparagraph{Single node performance}
+%We enable all the features proposed in this paper (shown in Figure~\ref{YHCCLsoftwarefeatures}) and 
+Figure~\ref{exp3a} compares \SystemName with other state-of-the-art collectives, including DPML~\cite{bayatpour2017scalable}, RG~\cite{jain2018framework}, MVAPICH2 2.3.7~\cite{MVAPICH}, Intel ONEAPI 2022~\cite{IMPI}, Open MPI 4.1.1~\cite{OMPI}, MPICH 4.1~\cite{MPICH}, and Hashmi's XPMEM-based collectives~\cite{hashmi2018designing,hashmi2019design}. 
+%Results are shown in Figure~\ref{exp3a}.
+%We tuned the parameters of DPML, RG, and Hashmi's XPMEM-based algorithms to have their best performance.
+To simulate the application's behavior, we update the sending and receiving buffers before each iteration. 
+Thus, some collectives with kernel modules may not benefit from the local cache.
+For unbalanced collectives (reduce and broadcast), we show the maximum overhead of processes instead of the average because some processes of tree-based collectives finish the collective quickly; they will amortize the slowest overhead.
+Open MPI and Intel MPI has configured with CMA~\cite{vienne2014benefits} module, while MVAPICH2 is configured with socket-aware collective optimization~\cite{MVAPICH2UserGuide}.
+
+We see that the reduce-scatter, reduce, all-reduce, broadcast, and all-gather have an average speedup of 
+1.9-5.0x, 2.0-6.4x, 1.4-5.2x, 1.4-4.5x, and 1.2-2.2x,
+compared to state-of-the-arts over various message sizes.
+%From the algorithm view, we propose MA reduction with socket-aware design and adopt algorithm switching at the smaller message.
+%From the implementation view, we propose Adaptive Fine-grained Non-temporal Stores which avoid the RFO overhead and write-back on large message collectives.
+These improvements are from the movement-avoid reduction design and the usage of adaptive copies. 
+For reduction collectives (reduce, reduce-scatter, and all-reduce), Hashmi's XPMEM-based reduction~\cite{hashmi2018designing} directly accesses remote data, which causes inter-NUMA memory access on large messages.
+On smaller messages, it directly referent \textit{remote memory} of other processes and thus causes inter-socket access in the real application. 
+% For Hashmi's XPMEM-based reduction~\cite{hashmi2018designing}, 
+% each process directly touches the sending buffers of other processes.
+% Thus, on an $m$-NUMA system, each process directly referents the remote data of $\frac{m-1}{m} \cdot p$ processes in other sockets. 
+% For a large $s$, it causes about $s\cdot \frac{m-1}{m}\cdot p$ inter-NUMA DAV.
+Other shared memory reductions and send-/recv- based reductions have a larger DAV than MA reduction.
+For collectives with significant data storing (all-reduce, broadcast, and all-gather), the RFO overhead and cache write-back downgrade their performance. 
+As evidence, for messages larger than $128$ MB, we see the performance of Hashmi's all-reduce has improved due to the slice size of copy 
+$\frac{s}{p}=2$ MB being larger than the threshold of \textit{memmove} ($2$ MB).
+Similarly, for broadcast and all-gather, Hashmi's XPMEM-based algorithm is free from the RFO and cache write-back overhead after $128$/$2$ MB message.
+%, due to the same reason.
+Thus, after $128$/$2$ MB, Hashmi's XPMEM-based broadcast and all-gather outperform \SystemName. 
+% benefit from "real zero-copy" and exceed \SystemName. 
+% copy slice size exceeds the threshold ($2$ MB) of \textit{memmove} to enable/disable NT instructions.
+
+
+
+\cparagraph{Single node scalability}
+%Many applications use MPI + OpenMP hybrid parallelism in actual systems~\cite{chunduri2018characterization}, which means they use a few processes. To test the performance of \SystemName and other implementations on different processes, we evaluate their scalability. 
+We take all-reduce as an example because all-reduce utilizes all optimizations. 
+Figure~\ref{exp30} shows the scalability of \SystemName on a single node, where 
+\SystemName all-reduce uses MA reduction with a $128$ KB slice. 
+It exceeds the other designs after $8$ processes due to the lowest copy among shared memory algorithms; 
+it avoids inter-NUMA memory access and has an adaptive non-temporal store.
+MA all-reduce has a DAV of $s\cdot (5\cdot p-1)$, while Hashmi's XPMEM-based all-reduce is $5\cdot s\cdot (p-1)$. 
+As a result, the gap in DAV becomes more apparent as $p$ becomes smaller. 
+This causes Hashmi's algorithm to perform better on two and four processes.
+% even though \SystemName all-reduce avoids inter-NUMA memory access.
+Compared to the all-reduce implementation of DPML, RG, Intel MPI, MVAPICH2, MPICH, Open MPI, Hashmi's XPMEM, 
+\SystemName has a maximum speedup of 2.5x, 2.6x, 2.8x, 2.8x, 10.1x, 4.5x, 1.5x.
+%calculated by taking the geometric mean of the speedup on different processes.
+
+
+\cparagraph{Multi-node performance evaluation}
+% We take all-reduce as an example to evaluate \SystemName with large-scale processes.
+For all-reduce, Figure~\ref{exp31} shows the comparison between \SystemName and other MPI implementations on the system of NodeA.
+All these MPI implementations are configured carefully to have their best performance on the InfiniBand networks~\cite{IMPIOPT, HCOLL, MVAPICH2UserGuide, BompiWithUCX}.
+The \textit{OMPI-holl} is the Open MPI with Hcoll collective library~\cite{HCOLL}, which is optimized for the InfiniBand network.
+We implement a hierarchical approach by first applying the proposed reduce-scatter within a node, then ring all-reduce across multiple nodes before performing all-gather within a node.
+%
+%MVAPICH is configured with topology-aware all-reduce.
+\begin{figure}[!t]
+    \centering
+    % \vspace{-0.4cm}
+    \vspace{-0.4cm}
+    \subfloat[Single node scalability]{
+    \includegraphics[width=0.55\linewidth]{./figure/exp4_NODEA_AR_scale_2_64.pdf}
+    \label{exp30}
+    }
+    \subfloat[Multi-node performance]{\includegraphics[width=0.45\linewidth]{./figure/exp4_NODEA_AR.pdf}}
+    \vspace{-0.4cm}
+    \caption{Large-scale performance evaluation of all-reduce.}
+    \label{exp31}
+    \vspace{-0.4cm}
+\end{figure}
+Compared to other implementations, we see that \SystemName has a 1.4-8.8x speedup compared to other designs when using 1024 processes. 
+This is because \SystemName not only has advantages within the node 
+but also uses multiple processes to communicate simultaneously between nodes to 
+saturate the network~\cite{traff2020decomposing}.
+
+%\subsection{Evaluate redesigned collectives on Real Application}
+\subsection{Evaluating \SystemName on Real Applications}
+We have implemented our techniques as an Open MPI component, without having to modify users' codes. 
+%which can work with existing MPI applications without modifying users' codes. 
+%As the all-reduce is the representative collective with all optimizations proposed in this paper, 
+This section shows the all-reduce performance with two real applications.
+
+\cparagraph{Mesh Refinement (AMR) Application}
+On NodeA, we compare the performance between the original Open MPI and \SystemName with Adaptive Mesh Refinement Mini-App (Mini-AMR). 
+Mini-AMR is a 3D stencil calculation with Adaptive Mesh Refinement. 
+It is one of the Exascale Computing Project (ECP) Proxy applications. 
+All-reduce is frequently used in Mini-AMR, and the message length is proportional to the number of refines. 
+We use 1 to 64 nodes on the cluster of NodeA and set refine times to $40000$.
+% to observe the performance.
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.8\linewidth]{./figure/nodea-exp4-a.pdf}
+    \vspace{-0.4cm}
+    \caption{Time overhead of Mini-AMR on multiple node with $64$ processes for each node (smaller is better).}
+    \label{exp4}
+    \vspace{-0.4cm}
+\end{figure}
+The results are shown in Figure~\ref{exp4}. 
+%Redesigned collective 
+\SystemName reduces the execution time of Mini-AMR by 1.26x-1.67x over different processes 
+compared to the default settings of Open MPI based on CMA kernel modules.
+
+% CMA数据拷贝
+% Although the  CMA copy is kernel-assisted, by it is coping data page by page and does not utilize non-temporal instruction for large data copy according to Linux sources~\cite{linuxsource642}.
+% Table~\cite{CMAcopy} shows the DMA copy (process\_vm\_readv) compared to \texttt{adaptive-copy} on two copy patterns with $32$ MB data for each message. 
+% The sending buffers are allocated in shared memory with MPI\_Win\_allocate\_shared, and receiving buffers are allocated in private space.
+Despite being kernel-assisted, the CMA copy technique performs data copying on a per-page basis and lacks the utilization of non-temporal instructions for efficient large data transfer, as reported by Linux sources~\cite{linuxsource642}.
+Table~\cite{CMAcopy} presents a comparison between the DMA copy (process\_vm\_readv) and the \texttt{adaptive-copy} method for two copy patterns involving $32$ MB data per message.
+The sending buffers are allocated in shared memory using MPI\_Win\_allocate\_shared, while the receiving buffers are allocated in private space.
+\begin{table}[]
+    \caption{CMA copy compared to \texttt{adaptive-copy} (second).}
+    \vspace{-0.4cm}
+    \begin{tabular}{lll}
+    \toprule
+    Pattern                       & DMA copy & \texttt{adaptive-copy}                              \\ 
+    \midrule
+    One-to-all: rank $0$ to rank $i$                       & 0.061   & 0.014                                      \\ 
+    Ring: rank $i$ to rank $(i+1)\%p$                       & 0.027  & 0.017                                       \\ 
+    \bottomrule
+    \end{tabular}
+    \label{CMAcopy}
+    \vspace{-0.2cm}
+\end{table}
+In both the one-to-all and ring copy scenarios, the \texttt{adaptive-copy} method exhibits significantly improved performance compared to the CMA copy technique, achieving speedups of 4.35x and 1.58x, respectively.
+These results indicate that the current CMA mechanism suffers from excessive cache load during storage operations.
+Furthermore, the one-to-all copy case using CMA demonstrates slower performance compared to the ring copy cases.
+This discrepancy arises from the lock contention that occurs when multiple processes access the same pages~\cite{chakraborty2017contention}.
+% On the one-to-all and ring copy cases, \texttt{adaptive-copy} is 4.35x and 1.58x faster than the CMA copy, showing that current CMA mechanism suffers from expensive cache load when storing.
+% Besides, for CMA copy, one-to-all is slower than ring copy cases.
+% This is because the lock contention caused by multiple processes touching the same pages~\cite{chakraborty2017contention}.
+
+\cparagraph{Distributed Convolutional Neural Network (CNN) Training}
+CNN training consists of forwarding propagation, backward propagation, and parameter update~\cite{jiang2020unified}.
+The parameter update stage is implemented by a characteristic optimizer such as SGD~\cite{zinkevich2010parallelized}.
+Data parallelism is a popular way of distributed training.
+Each worker has a copy of the model and processes a portion of the dataset.
+In the parameter update, the large message all-reduce is frequently used.
+We measure the performance of 2 different CNN models, i.e., Resnet-50~\cite{targ2016resnet} with 25.6M parameters, 
+and VGG-16~\cite{dutta2016vgg} with 138.4M parameters.
+% based on Pytorch and Horovod.
+%Due to the environment configuration of PyTorch and Horovod, we deployed our design on a production cluster C ([\emph{system information redacted for double-blind review}]).
+% ~\cite{liao2014milkyway}
+% In a node of cluster C, there are two Intel E5-2692 CPUs with 24 cores on a node.
+%We use all CPU cores to run "pytorch\_synthetic\_benchmark.py".
+\begin{figure}[!t]
+    \vspace{-0.4cm}
+    \centering
+    % \vspace*{+0.5cm}
+    % \subfloat[Single Node]{\includegraphics[width=0.4\linewidth]{./figure/nodec-exp4-a.pdf}}
+    \subfloat[Resnet 50]{\includegraphics[width=0.5\linewidth]{./figure/resnet50_1_to_256_nodes.pdf}}
+    \subfloat[VGG-16]{\includegraphics[width=0.48\linewidth]{./figure/vgg16_1_to_256_nodes.pdf}}
+    \vspace{-0.4cm}
+    \caption{Evaluating DNN training with 1 to 256 nodes on Cluster C (with 24 processes per node, larger is better).}
+    \label{exp5}
+    \vspace{-0.4cm}
+\end{figure}
+Figure~\ref{exp5} shows the results. 
+The improvement of proposed designs compared to the original Open MPI 
+on $6144$ cores is 1.94x (Resnet-50) and 1.80x (VGG-16).
+Due to the relatively weaker CPU, the computation dominates the end-to-end execution time on this specific platform (Cluster C), and our optimization in hiding communication with computation for inter-node all reduce. Thus the figures show fixed improvement.
+
+
+
+% This paper tests the performance of 2 different DNN models (Resnet-50~\cite{targ2016resnet}, 25.6M parameters Alexnet~\cite{iandola2016squeezenet}, Resnet-101, VGG-16~\cite{dutta2016vgg}, VGG-19) on NodeB based on Pytorch and Horovod.
+%is 42\%(Resnet-50), 74\%(Alexnet), 31\%(Resnet-101), 50\%(VGG-16), 46\%(VGG-19).

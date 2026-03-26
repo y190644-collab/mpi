@@ -1,0 +1,34 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/mnt/d/工作空间/mpi-yhccl/yhccl-new/test/papi_single_allreduce.cc
+stdio.h
+-
+vector
+-
+string.h
+-
+../yhccl_allreduce_pjt/pjt_include.h
+/mnt/d/工作空间/mpi-yhccl/yhccl-new/yhccl_allreduce_pjt/pjt_include.h
+papi.h
+-
+
+/mnt/d/工作空间/mpi-yhccl/yhccl-new/yhccl_allreduce_pjt/pjt_include.h
+coll_yhccl.h
+/mnt/d/工作空间/mpi-yhccl/yhccl-new/yhccl_allreduce_pjt/coll_yhccl.h
+ompi/datatype/ompi_datatype.h
+/mnt/d/工作空间/mpi-yhccl/yhccl-new/yhccl_allreduce_pjt/ompi/datatype/ompi_datatype.h
+ompi/op/op.h
+/mnt/d/工作空间/mpi-yhccl/yhccl-new/yhccl_allreduce_pjt/ompi/op/op.h
+ompi_config.h
+/mnt/d/工作空间/mpi-yhccl/yhccl-new/yhccl_allreduce_pjt/ompi_config.h
+mpi.h
+/mnt/d/工作空间/mpi-yhccl/yhccl-new/yhccl_allreduce_pjt/mpi.h
+mpi.h
+/mnt/d/工作空间/mpi-yhccl/yhccl-new/yhccl_allreduce_pjt/mpi.h
+

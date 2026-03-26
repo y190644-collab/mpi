@@ -1,0 +1,10 @@
+{
+    "files.associations": {
+        "yhccl_contexts.h": "c",
+        "yhccl_allreduce.h": "c",
+        "pjt_include.h": "c",
+        "yhccl_communicator.h": "c",
+        "yhccl_barrier.h": "c",
+        "yhccl_bcast.h": "c"
+    }
+}

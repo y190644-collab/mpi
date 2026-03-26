@@ -1,0 +1,799 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{62}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{}, \showDOI{}, and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showDOI}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showDOI #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showDOI      \undefined \def \showDOI       #1{#1}\fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[Bom({[n.\,d.]})]%
+        {BompiWithUCX}
+ \bibinfo{year}{[n.\,d.]}\natexlab{}.
+\newblock \bibinfo{title}{Build OpenMPI with UCX}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://openucx.readthedocs.io/en/master/running.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[IMP({[n.\,d.]})]%
+        {IMPIOPT}
+ \bibinfo{year}{[n.\,d.]}\natexlab{}.
+\newblock \bibinfo{title}{Improve Performance and Stability with Intel® MPI
+  Library on InfiniBand}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://www.intel.com/content/www/us/en/developer/articles/technical/improve-performance-and-stability-with-intel-mpi-library-on-infiniband.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[MVA({[n.\,d.]})]%
+        {MVAPICH2UserGuide}
+ \bibinfo{year}{[n.\,d.]}\natexlab{}.
+\newblock \bibinfo{title}{MVAPICH2 2.3.7 User Guide}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{http://mvapich.cse.ohio-state.edu/static/media/mvapich/mvapich2-userguide.pdf}
+\showURL{%
+\tempurl}
+
+
+\bibitem[HCO({[n.\,d.]})]%
+        {HCOLL}
+ \bibinfo{year}{[n.\,d.]}\natexlab{}.
+\newblock \bibinfo{title}{NVIDIA: Enabling HCOLL in Open MPI}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://docs.nvidia.com/networking/display/HPCXv29/HCOLL}
+\showURL{%
+\tempurl}
+
+
+\bibitem[IMP(1 02)]%
+        {IMPI}
+ \bibinfo{year}{2023-01-02}\natexlab{}.
+\newblock \bibinfo{title}{Intel MPI}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://www.intel.com/content/www/us/en/developer/tools/oneapi/mpi-library.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[MPI(1 02)]%
+        {MPICH}
+ \bibinfo{year}{2023-01-02}\natexlab{}.
+\newblock \bibinfo{title}{MPICH}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://www.mpich.org/}
+\showURL{%
+\tempurl}
+
+
+\bibitem[MVA(1 02)]%
+        {MVAPICH}
+ \bibinfo{year}{2023-01-02}\natexlab{}.
+\newblock \bibinfo{title}{MVAPICH Home}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://mvapich.cse.ohio-state.edu}
+\showURL{%
+\tempurl}
+
+
+\bibitem[OMP(1 02)]%
+        {OMPI}
+ \bibinfo{year}{2023-01-02}\natexlab{}.
+\newblock \bibinfo{title}{Open MPI}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://www.open-mpi.org/}
+\showURL{%
+\tempurl}
+
+
+\bibitem[OSU(1 02)]%
+        {OSUMPI}
+ \bibinfo{year}{2023-01-02}\natexlab{}.
+\newblock \bibinfo{title}{OSU Micro-Benchmarks}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://mvapich.cse.ohio-state.edu/benchmarks/}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Int(3 14a)]%
+        {Intelarchitecture}
+ \bibinfo{year}{2023-03-14}\natexlab{a}.
+\newblock \bibinfo{title}{Intel® 64 and IA-32 Architectures Software Developer
+  Manuals.}
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Int(3 14b)]%
+        {Intelskylakearch}
+ \bibinfo{year}{2023-03-14}\natexlab{b}.
+\newblock \bibinfo{title}{Intel® Xeon® Scalable Processor: The Foundation of
+  Data Centre Innovation}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://simplecore-ger.intel.com/swdevcon-uk/wp-content/uploads/sites/5/2017/10/UK-Dev-Con_Toby-Smith-Track-A_1000.pdf}
+\showURL{%
+\tempurl}
+
+
+\bibitem[cud(7 27)]%
+        {cudaMallocManaged}
+ \bibinfo{year}{2023-07-27}\natexlab{}.
+\newblock \bibinfo{title}{Unified Memory for CUDA Beginners.}
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://developer.nvidia.com/blog/unified-memory-cuda-beginners/}
+\showURL{%
+\tempurl}
+
+
+\bibitem[lin(y 02)]%
+        {linuxsource642}
+ \bibinfo{year}{2023-y-02}\natexlab{}.
+\newblock \bibinfo{title}{Linux kernel v6.4.2}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://elixir.bootlin.com/linux/latest/source/mm/process_vm_access.c}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Bayatpour et~al\mbox{.}(2017)]%
+        {bayatpour2017scalable}
+\bibfield{author}{\bibinfo{person}{Mohammadreza Bayatpour},
+  \bibinfo{person}{Sourav Chakraborty}, \bibinfo{person}{Hari Subramoni},
+  \bibinfo{person}{Xiaoyi Lu}, {and} \bibinfo{person}{Dhabaleswar~K Panda}.}
+  \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Scalable reduction collectives with data
+  partitioning-based multi-leader design}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the International Conference for
+  High Performance Computing, Networking, Storage and Analysis}}.
+  \bibinfo{pages}{1--11}.
+\newblock
+
+
+\bibitem[Bayatpour et~al\mbox{.}(2018)]%
+        {bayatpour2018salar}
+\bibfield{author}{\bibinfo{person}{Mohammadreza Bayatpour},
+  \bibinfo{person}{Jahanzeb~Maqbool Hashmi}, \bibinfo{person}{Sourav
+  Chakraborty}, \bibinfo{person}{Hari Subramoni}, \bibinfo{person}{Pouya
+  Kousha}, {and} \bibinfo{person}{Dhabaleswar~K Panda}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Salar: Scalable and adaptive designs for large
+  message reduction collectives}. In \bibinfo{booktitle}{\emph{2018 IEEE
+  International Conference on Cluster Computing (CLUSTER)}}. IEEE,
+  \bibinfo{pages}{12--23}.
+\newblock
+
+
+\bibitem[Bienz et~al\mbox{.}(2019)]%
+        {bienz2019node}
+\bibfield{author}{\bibinfo{person}{Amanda Bienz}, \bibinfo{person}{Luke Olson},
+  {and} \bibinfo{person}{William Gropp}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Node-aware improvements to allreduce}. In
+  \bibinfo{booktitle}{\emph{2019 IEEE/ACM Workshop on Exascale MPI (ExaMPI)}}.
+  IEEE, \bibinfo{pages}{19--28}.
+\newblock
+
+
+\bibitem[Chai et~al\mbox{.}(2006)]%
+        {2006Designing}
+\bibfield{author}{\bibinfo{person}{L. Chai}, \bibinfo{person}{A. Hartono},
+  {and} \bibinfo{person}{D.~K. Panda}.} \bibinfo{year}{2006}\natexlab{}.
+\newblock \showarticletitle{Designing High Performance and Scalable MPI
+  Intra-node Communication Support for Clusters}. In
+  \bibinfo{booktitle}{\emph{IEEE International Conference on Cluster
+  Computing}}.
+\newblock
+
+
+\bibitem[Chakraborty et~al\mbox{.}(2017)]%
+        {chakraborty2017contention}
+\bibfield{author}{\bibinfo{person}{Sourav Chakraborty}, \bibinfo{person}{Hari
+  Subramoni}, {and} \bibinfo{person}{Dhabaleswar~K Panda}.}
+  \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Contention-aware kernel-assisted MPI collectives
+  for multi-/many-core systems}. In \bibinfo{booktitle}{\emph{2017 IEEE
+  International Conference on Cluster Computing (CLUSTER)}}. IEEE,
+  \bibinfo{pages}{13--24}.
+\newblock
+
+
+\bibitem[Chunduri et~al\mbox{.}(2018)]%
+        {chunduri2018characterization}
+\bibfield{author}{\bibinfo{person}{Sudheer Chunduri}, \bibinfo{person}{Scott
+  Parker}, \bibinfo{person}{Pavan Balaji}, \bibinfo{person}{Kevin Harms}, {and}
+  \bibinfo{person}{Kalyan Kumaran}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Characterization of mpi usage on a production
+  supercomputer}. In \bibinfo{booktitle}{\emph{SC18: International Conference
+  for High Performance Computing, Networking, Storage and Analysis}}. IEEE,
+  \bibinfo{pages}{386--400}.
+\newblock
+
+
+\bibitem[Didelot et~al\mbox{.}(2014)]%
+        {didelot2014improving}
+\bibfield{author}{\bibinfo{person}{Sylvain Didelot} {et~al\mbox{.}}}
+  \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{Improving {MPI} communication overlap with
+  collaborative polling}.
+\newblock \bibinfo{journal}{\emph{Computing}} \bibinfo{volume}{96},
+  \bibinfo{number}{4} (\bibinfo{year}{2014}), \bibinfo{pages}{263--278}.
+\newblock
+
+
+\bibitem[Dutta et~al\mbox{.}(2016)]%
+        {dutta2016vgg}
+\bibfield{author}{\bibinfo{person}{Abhishek Dutta}, \bibinfo{person}{Ankush
+  Gupta}, {and} \bibinfo{person}{Andrew Zissermann}.}
+  \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{VGG image annotator (VIA)}.
+\newblock \bibinfo{journal}{\emph{URL: http://www. robots. ox. ac.
+  uk/vgg/software/via}}  \bibinfo{volume}{2} (\bibinfo{year}{2016}).
+\newblock
+
+
+\bibitem[Fang et~al\mbox{.}(2020)]%
+        {DBLP:journals/ccfthpc/FangHTW20}
+\bibfield{author}{\bibinfo{person}{Jianbin Fang}, \bibinfo{person}{Chun Huang},
+  \bibinfo{person}{Tao Tang}, {and} \bibinfo{person}{Zheng Wang}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Parallel programming models for heterogeneous
+  many-cores: a comprehensive survey}.
+\newblock \bibinfo{journal}{\emph{{CCF} Trans. High Perform. Comput.}}
+  \bibinfo{volume}{2}, \bibinfo{number}{4} (\bibinfo{year}{2020}),
+  \bibinfo{pages}{382--400}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1007/s42514-020-00039-4}
+\showDOI{\tempurl}
+
+
+\bibitem[Fang et~al\mbox{.}(2021)]%
+        {DBLP:journals/jcst/FangLHD21}
+\bibfield{author}{\bibinfo{person}{Jianbin Fang}, \bibinfo{person}{Xiangke
+  Liao}, \bibinfo{person}{Chun Huang}, {and} \bibinfo{person}{Dezun Dong}.}
+  \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Performance Evaluation of Memory-Centric ARMv8
+  Many-Core Architectures: {A} Case Study with Phytium 2000+}.
+\newblock \bibinfo{journal}{\emph{J. Comput. Sci. Technol.}}
+  \bibinfo{volume}{36}, \bibinfo{number}{1} (\bibinfo{year}{2021}),
+  \bibinfo{pages}{33--43}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1007/s11390-020-0741-6}
+\showDOI{\tempurl}
+
+
+\bibitem[Friedley et~al\mbox{.}(2013a)]%
+        {friedley2013hybrid}
+\bibfield{author}{\bibinfo{person}{Andrew Friedley}, \bibinfo{person}{Greg
+  Bronevetsky}, \bibinfo{person}{Torsten Hoefler}, {and}
+  \bibinfo{person}{Andrew Lumsdaine}.} \bibinfo{year}{2013}\natexlab{a}.
+\newblock \showarticletitle{Hybrid MPI: efficient message passing for
+  multi-core systems}. In \bibinfo{booktitle}{\emph{Proceedings of the
+  International Conference on High Performance Computing, Networking, Storage
+  and Analysis}}. \bibinfo{pages}{1--11}.
+\newblock
+
+
+\bibitem[Friedley et~al\mbox{.}(2013b)]%
+        {friedley2013ownership}
+\bibfield{author}{\bibinfo{person}{Andrew Friedley}, \bibinfo{person}{Torsten
+  Hoefler}, \bibinfo{person}{Greg Bronevetsky}, \bibinfo{person}{Andrew
+  Lumsdaine}, {and} \bibinfo{person}{Ching-Chen Ma}.}
+  \bibinfo{year}{2013}\natexlab{b}.
+\newblock \showarticletitle{Ownership passing: Efficient distributed memory
+  programming on multi-core systems}.
+\newblock \bibinfo{journal}{\emph{ACM SIGPLAN Notices}} \bibinfo{volume}{48},
+  \bibinfo{number}{8} (\bibinfo{year}{2013}), \bibinfo{pages}{177--186}.
+\newblock
+
+
+\bibitem[Gallego(2016)]%
+        {gallego2016t}
+\bibfield{author}{\bibinfo{person}{Juan Antonio~Rico Gallego}.}
+  \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{t-Lop: Scalably and accurately modeling contention
+  and mapping effects in multi-corec clusters}.
+\newblock  (\bibinfo{year}{2016}).
+\newblock
+
+
+\bibitem[Garea and Hoefler(2013)]%
+        {garea2013modelling}
+\bibfield{author}{\bibinfo{person}{Sabela~Ramos Garea} {and}
+  \bibinfo{person}{Torsten Hoefler}.} \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{Modelling communications in cache coherent
+  systems}.
+\newblock \bibinfo{journal}{\emph{Technical Report}} (\bibinfo{year}{2013}).
+\newblock
+
+
+\bibitem[Goglin and Moreaud(2013)]%
+        {goglin2013knem}
+\bibfield{author}{\bibinfo{person}{Brice Goglin} {and}
+  \bibinfo{person}{Stephanie Moreaud}.} \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{KNEM: A generic and scalable kernel-assisted
+  intra-node MPI communication framework}.
+\newblock \bibinfo{journal}{\emph{J. Parallel and Distrib. Comput.}}
+  \bibinfo{volume}{73}, \bibinfo{number}{2} (\bibinfo{year}{2013}),
+  \bibinfo{pages}{176--188}.
+\newblock
+
+
+\bibitem[Graham and Shipman(2008)]%
+        {graham2008mpi}
+\bibfield{author}{\bibinfo{person}{Richard~L Graham} {and}
+  \bibinfo{person}{Galen Shipman}.} \bibinfo{year}{2008}\natexlab{}.
+\newblock \showarticletitle{MPI support for multi-core architectures: Optimized
+  shared memory collectives}. In \bibinfo{booktitle}{\emph{Recent Advances in
+  Parallel Virtual Machine and Message Passing Interface: 15th European PVM/MPI
+  Users’ Group Meeting, Dublin, Ireland, September 7-10, 2008. Proceedings
+  15}}. Springer, \bibinfo{pages}{130--140}.
+\newblock
+
+
+\bibitem[Gropp(2002)]%
+        {gropp2002mpich2}
+\bibfield{author}{\bibinfo{person}{William Gropp}.}
+  \bibinfo{year}{2002}\natexlab{}.
+\newblock \showarticletitle{MPICH2: A new start for MPI implementations}. In
+  \bibinfo{booktitle}{\emph{Recent Advances in Parallel Virtual Machine and
+  Message Passing Interface: 9th European PVM/MPI Users’ Group Meeting Linz,
+  Austria, September 29--Oktober 2, 2002 Proceedings 9}}. Springer,
+  \bibinfo{pages}{7--7}.
+\newblock
+
+
+\bibitem[Hashmi et~al\mbox{.}(2018)]%
+        {hashmi2018designing}
+\bibfield{author}{\bibinfo{person}{Jahanzeb~Maqbool Hashmi},
+  \bibinfo{person}{Sourav Chakraborty}, \bibinfo{person}{Mohammadreza
+  Bayatpour}, \bibinfo{person}{Hari Subramoni}, {and}
+  \bibinfo{person}{Dhabaleswar~K Panda}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Designing efficient shared address space reduction
+  collectives for multi-/many-cores}. In \bibinfo{booktitle}{\emph{2018 IEEE
+  International Parallel and Distributed Processing Symposium (IPDPS)}}. IEEE,
+  \bibinfo{pages}{1020--1029}.
+\newblock
+
+
+\bibitem[Hashmi et~al\mbox{.}(2019)]%
+        {hashmi2019design}
+\bibfield{author}{\bibinfo{person}{Jahanzeb~Maqbool Hashmi},
+  \bibinfo{person}{Sourav Chakraborty}, \bibinfo{person}{Mohammadreza
+  Bayatpour}, \bibinfo{person}{Hari Subramoni}, {and}
+  \bibinfo{person}{Dhabaleswar~K Panda}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Design and characterization of shared address space
+  mpi collectives on modern architectures}. In \bibinfo{booktitle}{\emph{2019
+  19th IEEE/ACM International Symposium on Cluster, Cloud and Grid Computing
+  (CCGRID)}}. IEEE, \bibinfo{pages}{410--419}.
+\newblock
+
+
+\bibitem[Hennessy and Patterson(2011)]%
+        {hennessy2011computer}
+\bibfield{author}{\bibinfo{person}{John~L Hennessy} {and}
+  \bibinfo{person}{David~A Patterson}.} \bibinfo{year}{2011}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Computer architecture: a quantitative
+  approach}}.
+\newblock \bibinfo{publisher}{Elsevier}.
+\newblock
+
+
+\bibitem[Hofmann et~al\mbox{.}(2016)]%
+        {hofmann2016analysis}
+\bibfield{author}{\bibinfo{person}{Johannes Hofmann}, \bibinfo{person}{Dietmar
+  Fey}, \bibinfo{person}{Jan Eitzinger}, \bibinfo{person}{Georg Hager}, {and}
+  \bibinfo{person}{Gerhard Wellein}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{Analysis of intel’s haswell microarchitecture
+  using the ecm model and microbenchmarks}. In
+  \bibinfo{booktitle}{\emph{International conference on architecture of
+  computing systems}}. Springer, \bibinfo{pages}{210--222}.
+\newblock
+
+
+\bibitem[Jain et~al\mbox{.}(2018)]%
+        {jain2018framework}
+\bibfield{author}{\bibinfo{person}{Surabhi Jain}, \bibinfo{person}{Rashid
+  Kaleem}, \bibinfo{person}{Marc~Gamell Balmana}, \bibinfo{person}{Akhil
+  Langer}, \bibinfo{person}{Dmitry Durnov}, \bibinfo{person}{Alexander
+  Sannikov}, {and} \bibinfo{person}{Maria Garzaran}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Framework for scalable intra-node collective
+  operations using shared memory}. In \bibinfo{booktitle}{\emph{SC18:
+  International Conference for High Performance Computing, Networking, Storage
+  and Analysis}}. IEEE, \bibinfo{pages}{374--385}.
+\newblock
+
+
+\bibitem[Jiang et~al\mbox{.}(2020)]%
+        {jiang2020unified}
+\bibfield{author}{\bibinfo{person}{Yimin Jiang}, \bibinfo{person}{Yibo Zhu},
+  \bibinfo{person}{Chang Lan}, \bibinfo{person}{Bairen Yi},
+  \bibinfo{person}{Yong Cui}, {and} \bibinfo{person}{Chuanxiong Guo}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{A unified architecture for accelerating distributed
+  DNN training in heterogeneous GPU/CPU clusters}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 14th USENIX Conference on
+  Operating Systems Design and Implementation}}. \bibinfo{pages}{463--479}.
+\newblock
+
+
+\bibitem[Jin et~al\mbox{.}(2005)]%
+        {jin2005limic}
+\bibfield{author}{\bibinfo{person}{H-W Jin}, \bibinfo{person}{Sayantan Sur},
+  \bibinfo{person}{Lei Chai}, {and} \bibinfo{person}{Dhabaleswar~K Panda}.}
+  \bibinfo{year}{2005}\natexlab{}.
+\newblock \showarticletitle{Limic: Support for high-performance mpi intra-node
+  communication on linux cluster}. In \bibinfo{booktitle}{\emph{2005
+  International Conference on Parallel Processing (ICPP'05)}}. IEEE,
+  \bibinfo{pages}{184--191}.
+\newblock
+
+
+\bibitem[Jouppi(1993)]%
+        {jouppi1993cache}
+\bibfield{author}{\bibinfo{person}{Norman~P Jouppi}.}
+  \bibinfo{year}{1993}\natexlab{}.
+\newblock \showarticletitle{Cache write policies and performance}.
+\newblock \bibinfo{journal}{\emph{ACM SIGARCH Computer Architecture News}}
+  \bibinfo{volume}{21}, \bibinfo{number}{2} (\bibinfo{year}{1993}),
+  \bibinfo{pages}{191--201}.
+\newblock
+
+
+\bibitem[Kappes and Anastasiadis(2021)]%
+        {kappes2021asterope}
+\bibfield{author}{\bibinfo{person}{Giorgos Kappes} {and}
+  \bibinfo{person}{Stergios~V Anastasiadis}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Asterope: A Cross-Platform Optimization Method for
+  Fast Memory Copy}. In \bibinfo{booktitle}{\emph{Proceedings of the 11th
+  Workshop on Programming Languages and Operating Systems}}.
+  \bibinfo{pages}{9--16}.
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2014)]%
+        {li2014improved}
+\bibfield{author}{\bibinfo{person}{Shigang Li}, \bibinfo{person}{Torsten
+  Hoefler}, \bibinfo{person}{Chungjin Hu}, {and} \bibinfo{person}{Marc Snir}.}
+  \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{Improved MPI collectives for MPI processes in
+  shared address spaces}.
+\newblock \bibinfo{journal}{\emph{Cluster computing}} \bibinfo{volume}{17},
+  \bibinfo{number}{4} (\bibinfo{year}{2014}), \bibinfo{pages}{1139--1155}.
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2013)]%
+        {li2013numa}
+\bibfield{author}{\bibinfo{person}{Shigang Li}, \bibinfo{person}{Torsten
+  Hoefler}, {and} \bibinfo{person}{Marc Snir}.}
+  \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{NUMA-aware shared-memory collective communication
+  for MPI}. In \bibinfo{booktitle}{\emph{Proceedings of the 22nd international
+  symposium on High-performance parallel and distributed computing}}.
+  \bibinfo{pages}{85--96}.
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2017)]%
+        {li2017cache}
+\bibfield{author}{\bibinfo{person}{Shigang Li}, \bibinfo{person}{Yunquan
+  Zhang}, {and} \bibinfo{person}{Torsten Hoefler}.}
+  \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Cache-oblivious MPI all-to-all communications based
+  on Morton order}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Parallel and Distributed
+  Systems}} \bibinfo{volume}{29}, \bibinfo{number}{3} (\bibinfo{year}{2017}),
+  \bibinfo{pages}{542--555}.
+\newblock
+
+
+\bibitem[Mamidala et~al\mbox{.}(2008)]%
+        {mamidala2008mpi}
+\bibfield{author}{\bibinfo{person}{Amith~R Mamidala}, \bibinfo{person}{Rahul
+  Kumar}, \bibinfo{person}{Debraj De}, {and} \bibinfo{person}{Dhabaleswar~K
+  Panda}.} \bibinfo{year}{2008}\natexlab{}.
+\newblock \showarticletitle{MPI collectives on modern multicore clusters:
+  Performance optimizations and communication characteristics}. In
+  \bibinfo{booktitle}{\emph{2008 Eighth IEEE International Symposium on Cluster
+  Computing and the Grid (CCGRID)}}. IEEE, \bibinfo{pages}{130--137}.
+\newblock
+
+
+\bibitem[Mamidala et~al\mbox{.}(2006)]%
+        {mamidala2006efficient}
+\bibfield{author}{\bibinfo{person}{Amith~R Mamidala}, \bibinfo{person}{Abhinav
+  Vishnu}, {and} \bibinfo{person}{Dhabaleswar~K Panda}.}
+  \bibinfo{year}{2006}\natexlab{}.
+\newblock \showarticletitle{Efficient shared memory and RDMA based design for
+  mpi\_allgather over InfiniBand}. In \bibinfo{booktitle}{\emph{Recent Advances
+  in Parallel Virtual Machine and Message Passing Interface: 13th European
+  PVM/MPI User’s Group Meeting Bonn, Germany, September 17-20, 2006
+  Proceedings 13}}. Springer, \bibinfo{pages}{66--75}.
+\newblock
+
+
+\bibitem[Parsons(2015)]%
+        {parsons2015accelerating}
+\bibfield{author}{\bibinfo{person}{Benjamin~S Parsons}.}
+  \bibinfo{year}{2015}\natexlab{}.
+\newblock \showarticletitle{Accelerating MPI collective communications through
+  hierarchical algorithms with flexible inter-node communication and imbalance
+  awareness}.
+\newblock  (\bibinfo{year}{2015}).
+\newblock
+
+
+\bibitem[Patarasuk and Yuan(2009)]%
+        {patarasuk2009bandwidth}
+\bibfield{author}{\bibinfo{person}{Pitch Patarasuk} {and} \bibinfo{person}{Xin
+  Yuan}.} \bibinfo{year}{2009}\natexlab{}.
+\newblock \showarticletitle{Bandwidth optimal all-reduce algorithms for
+  clusters of workstations}.
+\newblock \bibinfo{journal}{\emph{J. Parallel and Distrib. Comput.}}
+  \bibinfo{volume}{69}, \bibinfo{number}{2} (\bibinfo{year}{2009}),
+  \bibinfo{pages}{117--124}.
+\newblock
+
+
+\bibitem[Rus et~al\mbox{.}(2011)]%
+        {rus2011automated}
+\bibfield{author}{\bibinfo{person}{Silvius Rus}, \bibinfo{person}{Raksit
+  Ashok}, {and} \bibinfo{person}{David~Xinliang Li}.}
+  \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{Automated locality optimization based on the reuse
+  distance of string operations}. In \bibinfo{booktitle}{\emph{International
+  Symposium on Code Generation and Optimization (CGO 2011)}}. IEEE,
+  \bibinfo{pages}{181--190}.
+\newblock
+
+
+\bibitem[Sandberg et~al\mbox{.}(2010)]%
+        {sandberg2010reducing}
+\bibfield{author}{\bibinfo{person}{Andreas Sandberg}, \bibinfo{person}{David
+  Ekl{\"o}v}, {and} \bibinfo{person}{Erik Hagersten}.}
+  \bibinfo{year}{2010}\natexlab{}.
+\newblock \showarticletitle{Reducing cache pollution through detection and
+  elimination of non-temporal memory accesses}. In
+  \bibinfo{booktitle}{\emph{SC'10: Proceedings of the 2010 ACM/IEEE
+  International Conference for High Performance Computing, Networking, Storage
+  and Analysis}}. IEEE, \bibinfo{pages}{1--11}.
+\newblock
+
+
+\bibitem[Stengel et~al\mbox{.}(2015)]%
+        {stengel2015quantifying}
+\bibfield{author}{\bibinfo{person}{Holger Stengel}, \bibinfo{person}{Jan
+  Treibig}, \bibinfo{person}{Georg Hager}, {and} \bibinfo{person}{Gerhard
+  Wellein}.} \bibinfo{year}{2015}\natexlab{}.
+\newblock \showarticletitle{Quantifying performance bottlenecks of stencil
+  computations using the execution-cache-memory model}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 29th ACM on International
+  Conference on Supercomputing}}. \bibinfo{pages}{207--216}.
+\newblock
+
+
+\bibitem[Targ et~al\mbox{.}(2016)]%
+        {targ2016resnet}
+\bibfield{author}{\bibinfo{person}{Sasha Targ}, \bibinfo{person}{Diogo
+  Almeida}, {and} \bibinfo{person}{Kevin Lyman}.}
+  \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{Resnet in resnet: Generalizing residual
+  architectures}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:1603.08029}}
+  (\bibinfo{year}{2016}).
+\newblock
+
+
+\bibitem[Thakur et~al\mbox{.}(2005)]%
+        {thakur2005optimization}
+\bibfield{author}{\bibinfo{person}{Rajeev Thakur}, \bibinfo{person}{Rolf
+  Rabenseifner}, {and} \bibinfo{person}{William Gropp}.}
+  \bibinfo{year}{2005}\natexlab{}.
+\newblock \showarticletitle{Optimization of collective communication operations
+  in MPICH}.
+\newblock \bibinfo{journal}{\emph{The International Journal of High Performance
+  Computing Applications}} \bibinfo{volume}{19}, \bibinfo{number}{1}
+  (\bibinfo{year}{2005}), \bibinfo{pages}{49--66}.
+\newblock
+
+
+\bibitem[Tipparaju et~al\mbox{.}(2003)]%
+        {tipparaju2003fast}
+\bibfield{author}{\bibinfo{person}{Vinod Tipparaju}, \bibinfo{person}{Jarek
+  Nieplocha}, {and} \bibinfo{person}{Dhabaleswar Panda}.}
+  \bibinfo{year}{2003}\natexlab{}.
+\newblock \showarticletitle{Fast collective operations using shared and remote
+  memory access protocols on clusters}. In
+  \bibinfo{booktitle}{\emph{Proceedings International Parallel and Distributed
+  Processing Symposium}}. IEEE, \bibinfo{pages}{10--pp}.
+\newblock
+
+
+\bibitem[Tr{\"a}ff and Hunold(2020)]%
+        {traff2020decomposing}
+\bibfield{author}{\bibinfo{person}{Jesper~Larsson Tr{\"a}ff} {and}
+  \bibinfo{person}{Sascha Hunold}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Decomposing MPI collectives for exploiting
+  multi-lane communication}. In \bibinfo{booktitle}{\emph{2020 IEEE
+  International Conference on Cluster Computing (CLUSTER)}}. IEEE,
+  \bibinfo{pages}{270--280}.
+\newblock
+
+
+\bibitem[Velten et~al\mbox{.}(2022)]%
+        {velten2022memory}
+\bibfield{author}{\bibinfo{person}{Markus Velten}, \bibinfo{person}{Robert
+  Sch{\"o}ne}, \bibinfo{person}{Thomas Ilsche}, {and} \bibinfo{person}{Daniel
+  Hackenberg}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Memory Performance of AMD EPYC Rome and Intel
+  Cascade Lake SP Server Processors}. In \bibinfo{booktitle}{\emph{Proceedings
+  of the 2022 ACM/SPEC on International Conference on Performance
+  Engineering}}. \bibinfo{pages}{165--175}.
+\newblock
+
+
+\bibitem[Vienne(2014)]%
+        {vienne2014benefits}
+\bibfield{author}{\bibinfo{person}{Jerome Vienne}.}
+  \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{Benefits of cross memory attach for mpi libraries
+  on hpc clusters}. In \bibinfo{booktitle}{\emph{Proceedings of the 2014 Annual
+  Conference on Extreme Science and Engineering Discovery Environment}}.
+  \bibinfo{pages}{1--6}.
+\newblock
+
+
+\bibitem[Wittmann et~al\mbox{.}(2013)]%
+        {wittmann2013comparison}
+\bibfield{author}{\bibinfo{person}{Markus Wittmann}, \bibinfo{person}{Thomas
+  Zeiser}, \bibinfo{person}{Georg Hager}, {and} \bibinfo{person}{Gerhard
+  Wellein}.} \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{Comparison of different propagation steps for
+  lattice Boltzmann methods}.
+\newblock \bibinfo{journal}{\emph{Computers \& Mathematics with Applications}}
+  \bibinfo{volume}{65}, \bibinfo{number}{6} (\bibinfo{year}{2013}),
+  \bibinfo{pages}{924--935}.
+\newblock
+
+
+\bibitem[Woodacre et~al\mbox{.}(2005)]%
+        {woodacre2005sgi}
+\bibfield{author}{\bibinfo{person}{Michael Woodacre}, \bibinfo{person}{Derek
+  Robb}, \bibinfo{person}{Dean Roe}, {and} \bibinfo{person}{Karl Feind}.}
+  \bibinfo{year}{2005}\natexlab{}.
+\newblock \showarticletitle{The SGI{\textregistered} AltixTM 3000 global
+  shared-memory architecture}.
+\newblock \bibinfo{journal}{\emph{Silicon Graphics, Inc}}  \bibinfo{volume}{44}
+  (\bibinfo{year}{2005}).
+\newblock
+
+
+\bibitem[Wu et~al\mbox{.}(2005)]%
+        {wu2005optimizing}
+\bibfield{author}{\bibinfo{person}{Meng-Shiou Wu}, \bibinfo{person}{Ricky~A
+  Kendall}, {and} \bibinfo{person}{Kyle Wright}.}
+  \bibinfo{year}{2005}\natexlab{}.
+\newblock \showarticletitle{Optimizing collective communications on SMP
+  clusters}. In \bibinfo{booktitle}{\emph{2005 International Conference on
+  Parallel Processing (ICPP'05)}}. IEEE, \bibinfo{pages}{399--407}.
+\newblock
+
+
+\bibitem[Yang(2020)]%
+        {DBLP:journals/corr/abs-2009-02449}
+\bibfield{author}{\bibinfo{person}{Charlene Yang}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Hierarchical Roofline Analysis: How to Collect Data
+  using Performance Tools on Intel CPUs and {NVIDIA} GPUs}.
+\newblock \bibinfo{journal}{\emph{CoRR}}  \bibinfo{volume}{abs/2009.02449}
+  (\bibinfo{year}{2020}).
+\newblock
+\showeprint[arXiv]{2009.02449}
+\urldef\tempurl%
+\url{https://arxiv.org/abs/2009.02449}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Yoon et~al\mbox{.}(2011)]%
+        {yoon2011free}
+\bibfield{author}{\bibinfo{person}{Doe~Hyun Yoon}, \bibinfo{person}{Naveen
+  Muralimanohar}, \bibinfo{person}{Jichuan Chang},
+  \bibinfo{person}{Parthasarathy Ranganathan}, \bibinfo{person}{Norman~P
+  Jouppi}, {and} \bibinfo{person}{Mattan Erez}.}
+  \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{FREE-p: Protecting non-volatile memory against both
+  hard and soft errors}. In \bibinfo{booktitle}{\emph{2011 IEEE 17th
+  International Symposium on High Performance Computer Architecture}}. IEEE,
+  \bibinfo{pages}{466--477}.
+\newblock
+
+
+\bibitem[Zhang et~al\mbox{.}(2017)]%
+        {zhang2017designing}
+\bibfield{author}{\bibinfo{person}{Jie Zhang}, \bibinfo{person}{Xiaoyi Lu},
+  {and} \bibinfo{person}{Dhabaleswar~K Panda}.}
+  \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Designing locality and NUMA aware MPI runtime for
+  nested virtualization based HPC cloud with SR-IOV enabled InfiniBand}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 13th ACM SIGPLAN/SIGOPS
+  International Conference on Virtual Execution Environments}}.
+  \bibinfo{pages}{187--200}.
+\newblock
+
+
+\bibitem[Zinkevich et~al\mbox{.}(2010)]%
+        {zinkevich2010parallelized}
+\bibfield{author}{\bibinfo{person}{Martin Zinkevich}, \bibinfo{person}{Markus
+  Weimer}, \bibinfo{person}{Lihong Li}, {and} \bibinfo{person}{Alex Smola}.}
+  \bibinfo{year}{2010}\natexlab{}.
+\newblock \showarticletitle{Parallelized stochastic gradient descent}.
+\newblock \bibinfo{journal}{\emph{Advances in neural information processing
+  systems}}  \bibinfo{volume}{23} (\bibinfo{year}{2010}).
+\newblock
+
+
+\end{thebibliography}

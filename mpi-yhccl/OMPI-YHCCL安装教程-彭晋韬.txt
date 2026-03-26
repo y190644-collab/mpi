@@ -1,0 +1,28 @@
+第一步：解压ompi源码。
+第二步：cd到ompi源码内,执行 ./autogen.pl --force
+第三步：cd到ompi源码的上级目录创建两个目录 ompi_build和ompi_config
+第四步：cd到ompi_config，执行../ompi源码目录/configure --prefix=ompi_build目录的绝对路径 CFLAGS=-O3  -fopenmp  --enable-mpi-cxx CFLAGS=-O3 CXXFLAGS="-O3 -fpermissive -std=c++11" --enable-mpi1-compatibility 
+../openmpi-4.1.3/configure --prefix=/public1/home/sc94715/pjt/ompi-build --enable-mpi-cxx CFLAGS=-O3 CXXFLAGS="-O3 -fpermissive -std=c++11" --enable-mpi1-compatibility
+第五步: make -j 12 然后 make install
+第六步: 设置OMPI-YHCCL环境变量
+	dir=/public1/home/sc94715/pjt/ompi-build
+	export C_INCLUDE_PATH=$C_INCLUDE_PATH:$dir/include
+	export CPLUS_INCLUDE_PATH=$C_INCLUDE_PATH:$dir/include
+	export PATH=$dir/bin:$PATH
+	export LD_LIBRARY_PATH=$dir/lib:$LD_LIBRARY_PATH
+	export LD_LIBRARY_PATH=/BIGDATA1/nudt_jliu_1/pjt/ucx/lib:$dir/lib:$LD_LIBRARY_PATH
+第七步: 设置OMPI-YHCCL环境变量， which ompi_info， which mpicc 检查是否在ompi_build目录里。执行ompi_info是否报错。
+第八步：使用mpicc/mpicxx编译应用程序。
+第九步：运行环境变量。export OMPI_MCA_coll_yhccl_priority=100开启YHCCL，export OMPI_MCA_coll_yhccl_priority=0关闭YHCCL。
+
+module load gcc/12.2.0-para
+
+dir=/mnt/d/工作空间/mpi-yhccl/ompi-build/
+dir=/es01/paratera/sce0268/hpcx-v2.13.1-gcc-MLNX_OFED_LINUX-5-redhat7-cuda11-gdrcopy2-nccl2.12-x86_64/ucx
+export C_INCLUDE_PATH=$C_INCLUDE_PATH:$dir/include
+export CPLUS_INCLUDE_PATH=$C_INCLUDE_PATH:$dir/include
+export PATH=$dir/bin:$PATH
+export LIBRARY_PATH=$dir/lib:$LIBRARY_PATH
+export LD_LIBRARY_PATH=$dir/lib:$LD_LIBRARY_PATH
+
+

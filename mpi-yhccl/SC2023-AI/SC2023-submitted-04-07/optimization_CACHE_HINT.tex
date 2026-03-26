@@ -1,0 +1,374 @@
+
+\section{adaptive Collectives with Fine-grained Non-temporal Stores}
+This section addresses the issue that existing pipelined collectives cannot effectively utilize non-temporal (NT) stores.
+\label{section:CacheHint}
+\subsection{The Idea}
+
+% In Section~\ref{observation}, we find that existing pipelined collective implementations do not effectively utilize non-temporal (NT) memory accesses due to the little information passing from the algorithm to memory copy implementation.
+% Based on the findings in Section~\ref{observation}, we observe that the existing pipelined collective implementations 
+% fail to effectively utilize non-temporal (NT) memory accesses.
+% This approach switches on or off the NT instructions based on a threshold and 
+% cannot capture the data access patterns of copying data slices~\cite{rus2011automated, kappes2021asterope}.
+To further investigate the difference between the temporal and non-temporal (NT) memory accesses, we redesign the \texttt{STREAM} COPY 
+benchmark with two data \texttt{copy} operations: \texttt{t-copy}, which uses prefetched loads and regular temporal stores, and \texttt{nt-copy}, 
+which uses prefetched loads but non-temporal stores. To simulate the slice data copy of the pipelined collectives, 
+we chunk a 16 GB array into data slices and use slice as the copy granularity. 
+Table~\ref{tbSTREAMCP} shows the bandwidth differences between \texttt{memmove}, \texttt{t-copy}, and \texttt{nt-copy}.
+%and the results are presented in Table~\ref{tbSTREAMCP}.
+
+We see that using \texttt{nt-copy} can achieve a $50$\% bandwidth improvement compared to using \texttt{t-copy} on sliced large data copy. 
+This is because \texttt{t-copy} writes allocate the cache and incur the RFO overhead. 
+When the cache is fully filled, the cache misses may evict the dirty cacheline to the main memory, 
+resulting in a waste of memory bandwidth. 
+By contrast, \texttt{nt-copy} can avoid the overhead by hinting the CPU not to cache data. 
+%CPU that caching data has no benefit and bypassing the cache. 
+The experiment reveals that for the sliced large data copy where the stored data is not to be used soon, 
+we should use \texttt{nt-copy}.
+% regardless of the copy data size in pipelined collective to avoid the RFO and write-back overhead.
+If the stored data is going to be used soon (e.g., the \textbf{copy-in} operations in pipelined collectives),
+or if the work data size is small, 
+%such as small message collectives, 
+we should use \texttt{t-copy} rather than \textit{nt-copy} to leverage the cache.
+% Otherwise, there may disadvantage to use \textit{nt-copy}.
+% For \textit{memmove}, it simply enables NT instruction based on the threshold, which does not utilize the memory access characteristic of pipelined collectives.
+% .
+% As the pipelined collective often parallelly and contiguously uses data copy on slices, but the current algorithms only pass the information like source/dest buffer and copy data size to the memory copy implementation
+
+The \textit{memmove}
+%, used by current pipelined collectives, 
+switches on or off NT instructions 
+by simply comparing copy size with a threshold~\cite{rus2011automated, kappes2021asterope},
+which fails to capture the complex memory access patterns of the current pipelined collectives.
+Thus, we aim to characterize the slice data copy in the pipelined collectives and 
+pass the information to the reimplemented copy function, which can adaptively enable the NT data accesses.
+% PREVIOUS version:
+% When copying data slices with \texttt{memmove} for pipelined collectives, there are certain problems that may arise. 
+% If the data slice is smaller than the threshold of using the NT store, 
+% the RFO and write-back overhead may degrade the performance of pipelined collectives. 
+% For such cases, it is beneficial to use \texttt{nt-copy} instead of \texttt{memmove}. 
+% When the data slice is larger than the threshold, a slice copied to the off-chip memories may need to be reused soon. 
+% Thus, using \texttt{t-copy} can stage data in the cache, leading to better data reuse. 
+% To summarize, we note that the collective scenarios are complicated and 
+% following the single mode of using NT cannot achieve a satisfying performance. 
+% As a consequence, it is necessary to distinguish these cases for pipelined collectives and enable/disable the NT data accesses accordingly.
+
+\begin{table}[!t]
+    % \vspace{-0.4cm}
+    \centering
+    \caption{The memory bandwidth (in MB/s) when using slice copy to copy a 16GB array on NodeA.}
+    \vspace{-0.4cm}
+    \begin{tabular}{|l|l|l|l|}
+    \hline
+    \multicolumn{1}{|c|}{\begin{tabular}[c]{@{}c@{}}\end{tabular}} & \multicolumn{1}{c|}{\texttt{memmove}} & \multicolumn{1}{c|}{\texttt{t-copy}} & \multicolumn{1}{c|}{\texttt{nt-copy}} \\ \hline
+    512 KB                                                                              & 147361.4                     & 151731.1                   & 236571.3                   \\ \hline
+    1 MB                                                                                & 149686.3                     & 152558.9                   & 239518.3                   \\ \hline
+    2 MB                                                                                & 232060.8                     & 158386.0                   & 237662.7                   \\ \hline
+    \end{tabular}
+    \label{tbSTREAMCP}
+    \vspace{-0.2cm}
+\end{table}
+
+
+
+
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=1\linewidth]{./figure/Cache_hint_idea.pdf}
+    \vspace{-0.8cm}
+    \caption{Characterizing the slice copy in pipelined collectives.}
+    \label{DataAccess_AR_CACHE_HINTT}
+    \vspace{-0.2cm}
+\end{figure}
+
+\subsection{Modeling Adaptive NT Stores}
+%我们从两个维度分解聚合通信的片拷贝：缓存容量和聚合通信算法的work data set的差，以及写入的数据是否里面很快被使用。
+% 当缓存容量大于算法work set的时候，访存不会发生容量缺失，此时使用t-copy写入缓存。
+% 当work set大于缓存容量时会写发生访存容量缺失。此时写入的数据如果很快被使用，也可以使用t-copy.
+% 但是如果写入数据要推迟到一段时间后使用，那么此时copy写入数据应使用nt指令绕过缓存，避免t指令产生写分配，并在capacity miss时把脏数据写回。
+Figure~\ref{DataAccess_AR_CACHE_HINTT} shows that we characterize the slice copy in pipelined collectives in two dimensions: 
+\ding{172} the work data size ($W$) of the collective algorithm, and \ding{173} whether the stored buffer of copy is temporal or non-temporal.
+We define the work data size of the collective algorithm ($W$) as the sum of the sending buffer, receiving buffer, 
+and other auxiliary buffers (e.g., shared memory) used in the algorithm.
+The temporal data is referred to be the data that are frequently used in the algorithm, 
+while the non-temporal data means the data is rarely used ~\cite{Intelarchitecture, kappes2021asterope} in a period.
+For an algorithm with large $W$ and the slice copy storing non-temporal data, there will occur capacity cache misses and write allocation.
+As the non-temporal data are rarely used in a period, we choose to use the NT store to write the data directly into the memory to avoid wasting the memory bandwidth.
+On the other hand, if the stored data is temporal data,
+% which is frequently used, 
+whatever the size of $W$ is, writing the data to the cache rather than the main memory will utilize the cache for the next reference.
+When $W$ is small, there will be no capacity cache misses. % in the collective. 
+Thus, we use the temporal store to write and allocate data into the cache.
+%As pipelined collective offers the characteristics \ding{172} and \ding{173}, and there 
+As a consequence, it requires an adaptive copy that uses \texttt{nt-copy} to bypass the cache and \texttt{t-copy} to utilize the cache. 
+
+
+\begin{algorithm}[!t]
+\footnotesize
+		\caption{Memory Copy with adaptive NT Store}\label{adaptivecopy}
+		\KwData{source buffer $a$, dest buffer $b$, copy size $\tau$, non-temporal flag $t$, available cache capacity $C$, work data size $W$}
+	\SetKwFunction{FMain}{adaptive-copy}
+        $C=\{c',c'+p\cdot c''\}$\;
+	\SetKwProg{Fn}{Function}{:}{}
+	\Fn{\FMain{$a$, $b$, $\tau$, $t$, $C$, $W$}}{
+		\eIf{$t==true\ and\ W > C$}
+		 {\textit{t-copy}($a$, $b$, $\tau$);}{\textit{nt-copy}($a$, $b$, $\tau$);}
+		\KwRet\;
+	}
+\end{algorithm}
+
+% The traditional memory copy implementations switch on or off NT instructions by just comparing copy size with a threshold~\cite{rus2011automated, kappes2021asterope}. 
+% The pipelined collective often parallelly and contiguously uses data copy on slices, but the current algorithms only pass the information like source/dest buffer and copy data size to the memory copy implementation, which is almost impossible for current pipelined collectives to appropriate using NT instructions with such information.
+Algorithm~\ref{adaptivecopy} shows the pseudocode of \texttt{adaptive-copy},
+which extends prior copy operations (e.g., \texttt{memmove}) with six arguments. 
+The additional three parameters ($t$, $C$, $W$) represent the characteristics of the pipelined algorithm and the system cache information.
+\texttt{adaptive-copy} use the parameters to identify the orange area of Figure~\ref{DataAccess_AR_CACHE_HINTT}.
+Some recent CPU architectures (e.g., Intel's skylake) use a non-inclusive L3 cache~\cite{velten2022memory, Intelskylakearch}, 
+and the data in L1 and L2 is not located in L3.
+Thus, the available cache capacity is larger than L3, and
+the available cache is $C=c'+p\cdot c''$, where $c'$ is the size of the last level cache, and 
+$c''$ is the size of the second last level cache per core.
+When the last-level cache is inclusive, we have $C=c'$.
+
+
+\subsection{Adaptive Collective Implementations}
+\subsubsection{How to use adaptive-copy in MA all-reduce algorithm}
+
+
+\begin{algorithm}[!t]
+\footnotesize
+	\caption{MA all-reduce with \textit{adaptive-copy}}\label{MAreductionNT}
+	\KwData{sending buffer $sb$, receiving buffer $rb$, shared memory $shm$, message size $s$, slice size $I$, my rank $r$, process number $p$, reduce operation $op$}
+	\SetKwFunction{FMain}{MA-allreduce}
+	\SetKwProg{Fn}{Function}{:}{}
+	\Fn{\FMain{$sb$, $rb$, $s$, $op$}}{
+		$W \leftarrow s\cdot p + s\cdot p + p\cdot I$\;
+		\For{($ss=0$; $ss < sz$; $ss += I\cdot p$)}{
+			\For{$j=0$ \KwTo $p$}
+			{  
+				$l \leftarrow  I\cdot ((j+r+1)\%p)$\;
+				$i \leftarrow ss + l$\;
+				\eIf{$j==0$}{\textbf{adaptive-copy}($sb[i],shm[l],I,0,C,W$)}{op($sb[i],shm[l],I$)} 
+				\If{$j > 0$ and $i < p-1$}{Sync-with-neighbor}
+			}
+			Sync-intra-node\;
+			\For{$j=0$ \KwTo $p$}
+			{  
+				$i \leftarrow ss+I\cdot j$\;
+				\textbf{adaptive-copy}($shm[I\cdot j],rb[i],I,1,C,W$)
+			}
+		}
+		% \KwRet\;
+	}
+\end{algorithm}
+Algorithm~\ref{MAreductionNT} shows how we use \texttt{adaptive-copy} in the MA all-reduce algorithm (Section~\ref{MAalgorithms}).
+%Two copy operations are involved: copying a data slice from the sending buffer to the shared memory (\textit{copy-in}) and copying the reduction result slices to the receiving buffer (\textit{copy-out}). 
+It also includes the operations of copy-ins and copy-outs. 
+The work data size of the MA all-reduce on $p$ processes is $s\cdot p + s\cdot p + p\cdot I$, which includes the size of sending/receiving buffer and shared memory.
+The first \texttt{adaptive-copy} in line $8$ stores the data in the shared memory.
+In this case, the stored slice is used in the next reduction, and the shared memory is frequently used during the reduction.
+Thus we set the non-temporal flag to $0$.
+The second slice copy in line $16$ is that each rank copies the result to the receiving buffer.
+The receiving buffer is used once during the all-reduce, and thus
+we set the non-temporal flag to $1$.
+For the socket-aware MA all-reduce, the work data size is $W$.
+The work data size for a $m$ socket system is $s\cdot p+s\cdot p + m\cdot p\cdot I$.
+
+
+%\cparagraph{How to use \textit{adaptive-copy} in pipelined broadcast algorithm}
+\subsubsection{How to use adaptive-copy in pipelined broadcast algorithm}
+\begin{algorithm}[!t]
+\footnotesize
+	\caption{Pipelined broadcast with \textit{adaptive-copy}}\label{pipebcast}
+	% \KwData{root process $R$, sending buffer $sb$, receiving buffer $rb$, root process $R$, message size $s$, slice size $I$, my rank $r$, process number $p$}
+ \KwData{root process $R$}
+	\SetKwFunction{FMain}{pipe-bcast}
+	\SetKwProg{Fn}{Function}{:}{}
+	\Fn{\FMain{$sb$, $rb$, $s$, $R$}}{
+		$W \leftarrow s + s\cdot (p-1) + 2\cdot I$\;
+		\For{($ss=0$; $ss < sz$; $ss += I$)}{
+			
+			\eIf{$r==R$}{\textbf{adaptive-copy}($sb[ss],shm[(\frac{ss}{I}\%2)],I,0,C,W$)}{
+				$s1 \leftarrow ss-I$\;
+				\If{$s1\ge 0$}{\textbf{adaptive-copy}($shm[(\frac{s1}{I}\%2)],rb[s1],I,1,C,W$)}
+			} 
+			Sync-intra-node\;
+		}
+		\If{$r \neq R$}
+		{\textbf{adaptive-copy}($shm[(\frac{ss - I}{I}\%2)],rb[ss - I],I,1,C,W$)}
+		% \KwRet\;
+	}
+\end{algorithm}
+% where notations are same with Algorithm~\ref{MAreductionNT}.
+Algorithm~\ref{pipebcast} shows the classical pipelined broadcast algorithm with adaptive-copy based on shared memory~\cite{jain2018framework,graham2008mpi}.
+In each step, the root rank copies a slice to shared memory, and non-root processes copy the previous data to receiving buffers.
+%There are two slices of shared memory.
+The work data size of the algorithm is $s + s\cdot (p-1) + 2\cdot I$.
+As the message is chunked into slices, for each slice, 
+the root process copies it to the shared memory and then the data is copied to the receiving buffer by the non-root processes.
+We see that the shared memory is temporal data, and the receiving buffer is non-temporal data.
+
+
+
+%\cparagraph{How to use \textit{adaptive-copy} in pipelined all-gather algorithm}
+\subsubsection{How to use adaptive-copy in pipelined all-gather algorithm}
+Algorithm~\ref{pipeallgather} shows the pipelined all-gather algorithm based on shared memory~\cite{graham2008mpi,mamidala2006efficient}.
+%  where notations are same with Algorithm~\ref{MAreductionNT}.
+% \begin{figure}[t]
+%     \vspace{-0.4cm}
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{./figure/pipeAGT.pdf}
+%     \vspace{-0.4cm}
+%     \caption{Pipelined all-gather algorithm.}
+%     \label{PipeAGT}
+%     \vspace{-0.2cm}
+% \end{figure}
+\begin{algorithm}[!t]
+\footnotesize
+	\caption{Pipelined all-gather with \textit{adaptive-copy}}\label{pipeallgather}
+	% \KwData{sending buffer $sb$, receiving buffer $rb$, shared memory $shm$, message size $s$, slice size $I$, my rank $r$, process number $p$}
+	\SetKwFunction{FMain}{pipe-all-gather}
+	\SetKwProg{Fn}{Function}{:}{}
+	\Fn{\FMain{$sb$, $rb$, $s$}}{
+		$W \leftarrow s\cdot p + s\cdot p^2 + 2\cdot p\cdot I$\;
+		\For{($ss=0$; $ss < sz$; $ss += I$)}{
+			\textbf{adaptive-copy}($sb[ss],shm[r\cdot 2 \cdot I + (\frac{ss}{I}\%2) \cdot I],I,0,C,W$)\;
+				$s1 \leftarrow ss-I$\;
+		
+				\If{$s1\ge 0$}{
+					\For{$a=0$ \KwTo $p$}{\textbf{adaptive-copy}($shm[a\cdot 2 \cdot I + (\frac{s1}{I}\%2)\cdot I],rb[s1],I,1,C,W$)}
+					}
+			Sync-intra-node\;
+		}
+	\For{$a=0$ \KwTo $p$}{\textbf{adaptive-copy}($shm[a\cdot 2 \cdot I + (\frac{ ss-I}{I}\%2)\cdot I],rb[ ss-I],I,1,C,W$)}
+		% \KwRet\;
+	}
+\end{algorithm}
+For each step, all processes copy a slice to shared memory.
+Then processes copy the slices from shared memory to receiving buffers.
+For the first copy in line $4$, the stored data on shared memory will soon be used.
+For the second copy in lines $8$ and $11$, the stored slices in receiving buffers are used only after the all-gather.
+As a result, shared memory is temporal data, and receiving buffer is non-temporal data.
+The work data size for the algorithm is $s\cdot p + s\cdot p^2 + 2\cdot p\cdot I$.
+% only when $W_{pipe-all-gather} - C > 0$, we use \textit{nt-copy} in the second copy.
+% Otherwise, we use \textit{t-copy}.
+% As pipelined all-gather has $p$ sending/receiving buffer, and shared memory with size $p\cdot I$, we have:
+% \begin{equation}
+%     \centering
+%     \begin{aligned}
+% &W_{pipe-all-gather} - C > 0 \\
+%     \Rightarrow &p\cdot s' + p\cdot p\cdot s' + p\cdot I - C > 0 \\
+%     \Rightarrow &s' > \frac{C - p\cdot I}{p^2 + p}
+%     \end{aligned}
+%     \label{pipebcastBoundaryMSGSZ}
+% \end{equation}
+
+% Table~\ref{BoundaryCMP} summarizes the boundary size of different algorithms.
+% \begin{table}[]
+%     \caption{Boundary size for large messages of different algorithms}
+%     \vspace{-0.4cm}
+%     \begin{tabular}{|l|l|l|l|}
+%         \hline
+%         MA all-reduce & socket-aware MA                                 & Broadcast                                     & All-gather                                     \\ \hline
+%         \multicolumn{1}{|c|}{$\frac{C - p\cdot I}{2\cdot p}$}& \multicolumn{1}{|c|}{$\frac{C - m\cdot p\cdot I}{2\cdot p}$} & \multicolumn{1}{c|}{$\frac{C - 2\cdot I}{p}$} & \multicolumn{1}{c|}{$\frac{C - 2\cdot p\cdot I}{(p+p^2)}$} \\ \hline
+%         \end{tabular}
+%     \label{BoundaryCMP}
+%     \vspace{-0.4cm}
+%     \end{table}
+
+
+    
+%\subsubsection{Performance Upper Bound of collectives}
+%\label{AnalysingPerformanceUpperBound}
+%In this part, we estimate the effective data access bandwidth of the collective algorithms.
+%We divide data access into cache, memory, and inter-socket access.
+%Then determine the theoretical overhead according to each part's data access volume and bandwidth.
+%When compared with the statistics data, we get the data access efficiency of the implementation.
+%We use it to analyze fine-grained NT store optimization.
+%This paper analyses the dual-socket system to simplify the analysis because the dual-socket system is also widely used.
+%
+%
+%\textbf{statistic methodology for system bandwidths:}
+%In memory architecture, there is a difference between the bandwidth of memory load ($B_{ML}$), memory store ($B_{MS}$), Last Level Cache (LLC) ($B_C$) and inter-socket link transmission ($B_I$).
+%In the observation part, The $B_{ML}$ and $B_{MS}$ are measured by intrinsic loading/storing.
+%To get the bandwidth of the LLC ($B_C$), we test the original STREAM copy on a vector with a length close to the LLC capacity.
+%Then we loop the copy inside the "\#omp parallel" to amortize the OpenMP overhead.
+%Two systems (NodeA and NodeB) are used in this paper.
+%In NodeA, two AMD CPUs are connected through four Socket-to-Socket Global Memory Interconnect (xGMI) links with 16 GT/s for each link, and the bandwidth is bidirectional.
+%We set $OMP\_NUM\_THREADS$ equal to half of the CPU cores to test the inter-socket bandwidth.
+%Then, we run the intrinsic data load bandwidth test by command "numactl --cpunodebind=0 --membind=1 ./test".
+%It means that threads are bound on a node, and the memory is bound on another node.
+%Then the threads read the remote data to get the bandwidth in one direction.
+%On NodeB, there are two CPUs and three 10.4 GT/s UPI links.
+%In the experimental part, we show the statistical bandwidths of the two systems.
+%
+%
+%\textbf{Analysing assumptions:}
+%For the convenience of analysis, we take the following assumptions:
+%\begin{itemize}
+%    \item Ignoring the overlap between memory access and cache access. 
+%    \item The large data in collective algorithms are not cached.
+%    \item The small data used multiple times in collective algorithms is cached.
+%    \item When one process updates data on the cache, other processes on another socket touching the data will cause inter-socket transmission.
+%    \item When multiple processes request the same data on another socket, there is one inter-socket transmission. Other processes read the data locally.
+%\end{itemize}
+%
+%\textbf{Total data access volume on the node:}
+%For socket-aware MA all-reduce, its data access volume is already analyzed in section~\ref{MAalgorithms}.
+%For pipelined broadcast based on shared memory, in each step, the root rank copies a slice of send buffer to shared memory in a pipelined way.
+%Then Non-root processes copy the data from shared memory to receiving buffer.
+%As a result, the whole node has $2sp$ data access volume.
+%For pipelined all-gather based on shared memory, in each step, all ranks copy a slice of send buffer to shared memory and copy the previous data to receiving buffer.  
+%As a result, there is $2sp+2psp=2sp(1+p)$ data access volume on the whole node.
+%
+%
+%\textbf{Analysing data access bandwidth (all-reduce):}
+%For socket-aware MA all-reduce, we first analyze whether the data is cached to distinguish the types of data access.
+%There are three buffers: send buffer, receive buffer, and shared memory.
+%On large messages, the send buffer and receive buffers are too large for LLC, and shared memory is often reused and thus cached.
+%The algorithm fetches the sender buffer and does reduce scatter on the shared memory. 
+%There is $sp$ memory load volume on the sender buffer.
+%After intra-socket reduction, each rank reduces the intermediate result.
+%There is $\frac{p}{2}I\cdot\frac{s}{pI}=\frac{s}{2}$ inter-socket transmission for each direction.
+%After the reduce-scatter, each rank copies the result to receiving buffer.
+%There is $sp$ memory store volume on the receiving buffer, and $\frac{s}{2}$ inter-socket transmission for each direction.
+%According to the total data access volume in table~\ref{ARCMP}, we get the cache access volume $s(5p+1) - (2sp) - 2\cdot(\frac{s}{2}+\frac{s}{2})=s(3p+1)$.
+%For the socket-aware MA all-reduce algorithm, its theoretical data access bandwidth on dual-socket systems is:
+%\begin{equation}
+%    \centering
+%    B_{MAAR}=\frac{(5p+1)}{\frac{p}{B_{ML}}+\frac{p}{B_{MS}}+\frac{3p+1}{B_{C}}+\frac{1}{B_{I}}}
+%    \label{allreduceTheoraticalBandwidth}
+%\end{equation}
+%Notice that, theoretically, the data access bandwidth has no relationship with message size.
+%In practice, there is synchronization overhead; the larger the message, the closer the performance is to the peak performance.
+%So the actual data access bandwidth curve will gradually reach the peak bandwidth as the message size grows.
+%
+%\textbf{Analysing data access bandwidth (broadcast):}
+%In each step of the pipelined broadcast algorithm based on shared memory, root rank copies a slice to shared memory, and non-root processes copy the previous data to shared memory.
+%There is a send buffer for the root process and $p-1$ receiving buffers for non-root processes and two slices of shared memory (total size:$2I$) used for the pipeline.
+%There is $s$ memory load volume on send buffer and $(p-1)s$ memory store volume on receiving buffers.
+%As non-root processes copy the same data to the receiving buffers, there is $s$ inter-socket transmission in one direction.
+%According to the total data access volume, the cache access volume is $2sp - (sp) -(s) = s(p-1)$.
+%The theoretical data access bandwidth is:
+%\begin{equation}
+%    \centering
+%    B_{Bcast}=\frac{2p}{\frac{1}{B_{ML}}+\frac{p-1}{B_{MS}}+\frac{p-1}{B_{C}}+\frac{1}{B_{I}}}
+%    \label{BcastTheoraticalBandwidth}
+%\end{equation}
+%
+%
+%\textbf{Analysing data access bandwidth (all-gather):}
+%% So, there is $2sp+2psp=2sp(1+p)$ data access volume.
+%Send buffers (total size:$ps$) and receiving buffers (total size:$p^2s$) are stored in the memory.
+%Shared memory (total size:$pI$) is placed on the cache.
+%There is $sp$ memory load volume on sending buffers and $p^s$ memory store volume on receiving buffers.
+%As each rank copies the same data to the receiving buffer, there is one inter-socket transmission for each step.
+%As a result, there is $(\frac{p}{2}I)\cdot\frac{s}{I}=\frac{ps}{2}$ inter-socket transmission volume in each direction.
+%There is $2sp(1+p) - (sp+sp^2) - 2\cdot(\frac{ps}{2}) = sp^2$ cache access volume.
+%Its theoretical data access bandwidth is:
+%\begin{equation}
+%    \centering
+%    B_{ATG}=\frac{2p(1+p)}{\frac{p}{B_{ML}}+\frac{p^2}{B_{MS}}+\frac{p^2}{B_{C}}+\frac{p}{2B_{I}}}
+%    \label{AgthTheoraticalBandwidth}
+%\end{equation}
+%% We get the data access efficiency by comparing the measured bandwidth with the theoretical bandwidth.

@@ -1,0 +1,162 @@
+% 2006Designing,h6
+\section{Introduction}
+
+Many parallel applications in high-performance computing (HPC) rely on collective operations provided by the Message Passing Interface (MPI) for distributed communications, like broadcasting and reduction message exchanges. 
+Studies in production HPC environments show that MPI collectives can account for over two-thirds of the MPI application communication time and are often responsible for the performance bottlenecks~\cite{chunduri2018characterization}.
+%which is a challenge for designing reduction algorithms.
+% bottlenecks~\cite{chunduri2018characterization}. 
+% Besides, large-scale deep learning with synchronous data parallelism requires reduction communication on 
+% hundreds of megabytes of parameters~\cite{modelsize,awan2016efficient}, and the global reduction is used for each iteration, 
+% which is a challenge for designing reduction algorithms.
+
+Various efforts have been made to optimize MPI collective communications. Prior works in this area include optimizing the send- and receive-based collectives across computing nodes~\cite{2006Designing, patarasuk2009bandwidth, thakur2005optimization, bienz2019node}, exploiting operating system kernel-level optimizations like "zero-copying" for point-to-point and communication fusion optimizations~\cite{hashmi2018designing,chakraborty2017contention,bayatpour2018salar}, as well as using shared-memory optimization directly within a single node~\cite{zhang2017designing,parsons2015accelerating,li2014improved}. 
+As modern processors increasingly integrate more processor cores with shared memory onto a single chip,
+%and HPC systems often integrate multiple processors with shared memory on a single node, 
+it is common to run multiple MPI processes within a single computing node~\cite{DBLP:journals/jcst/FangLHD21, DBLP:journals/ccfthpc/FangHTW20}. 
+Under such settings, it is important to optimize MPI collectives within a single node. 
+
+This work targets intra-node MPI collectives optimizations and 
+%within a single computing node. 
+aims to address two limitations of existing solutions. Firstly, we observe a large amount of redundant data movements when performing reduction collectives - a key operation of MPI collectives. 
+Even with shared memory, current implementations require copying data from the sending buffer to a shared memory buffer to perform the reduction~\cite{bayatpour2017scalable, jain2018framework}. 
+We empirically show that such redundant data movements can account for 40\% of the total data accesses, but many of such data movements can be eliminated through a better MPI shared-memory reduction algorithm. 
+
+
+Secondly, we found that the widely used pipelined intra-node collective implementation can incur expensive cache load overhead during memory writes, which may waste the memory bandwidth.
+Specifically, in a write-allocate cache~\cite{garea2013modelling,jouppi1993cache,yoon2011free,wittmann2013comparison}, a write instruction with cache miss will incur Request For Ownership (RFO) to read the cache line to the local cache, invalidate other cache copies, and then write data to its local cache. 
+However, it is ill-suited for performing write operations on a large sequence of data that cannot fit into the cache as the data is not reused in the near future~\cite{stengel2015quantifying,kappes2021asterope,hofmann2016analysis}. 
+Under this scenario, the RFO overhead cannot be amortized by the performance improvement of future cache hits but can waste the memory bandwidth. 
+Prior work addresses this problem by using non-temporal (NT) instructions in the memory copy operation to store the data directly in the memory~\cite{hofmann2016analysis,kappes2021asterope,sandberg2010reducing}. 
+However, we find that such memory copy fails to match the data access characteristic of pipelined collectives. This is because the pipelined collectives typically chunk the large message into slices, 
+but the slice may be too small to benefit from NT memory accesses, 
+leading to inefficient memory bandwidth use.
+%Other work attempts to use the NT store for MPI collectives~\cite{wang2010can} across sockets but ignores the impact of RFO for intra-socket data accesses. 
+
+% Many parallel applications in high-performance computing (HPC) rely on collective operations, which enable distributed communications like broadcasting and one-to-many message exchanges. In HPC, one widely used collective communication library is the Message Passing Interface (MPI). Studies in production HPC environments have shown that MPI collectives can account for over two-thirds of the MPI application communication time and are often responsible for performance bottlenecks~\cite{chunduri2018characterization}.
+
+% In addition, distributed deep learning with synchronous data parallelism requires reduction communication on hundreds of megabytes of parameters~\cite{modelsize,awan2016efficient}. The global reduction is used for each iteration, which is a challenge for designing efficient reduction algorithms.
+
+% Efforts have been made to optimize MPI collective communications. Prior works in this area include optimizing send- and receive-based collectives across computing nodes~\cite{2006Designing, patarasuk2009bandwidth, thakur2005optimization, bienz2019node}, exploiting operating system kernel-level optimizations such as "zero-copying" for point-to-point communications and communication fusion optimizations~\cite{hashmi2018designing,chakraborty2017contention,bayatpour2018salar}, as well as using shared-memory optimization within a single node~\cite{zhang2017designing,parsons2015accelerating,li2014improved}. As modern processors increasingly integrate more processor cores onto a single chip and HPC systems often integrate multiple processors with shared memory on a single node, it is common to run multiple MPI processes within a single computing node~\cite{DBLP:journals/jcst/FangLHD21, DBLP:journals/ccfthpc/FangHTW20}. Under such settings, it is important to optimize MPI collectives within a single computing node.
+
+% This paper targets intra-node MPI collectives optimization within a single computing node. Our work aims to address two limitations of existing solutions. Firstly, we observe a large amount of redundant data movements when performing reduction collectives - a key operation of MPI collectives. Even with shared memory, current implementations require copying data from the send buffer to a shared memory buffer
+
+
+%从relatex work中移了一部分节点内的内容过来，然后修改。
+%这一部分介绍了各种节点内MPI聚合通信设计
+
+%By comparison, the shared-memory based collectives can be applied in an easier manner. 
+
+%have wider deployment.
+% Although some research proposes collectives on the "zero-copy" mechanism, none of these works considered memory access efficiency.
+% This paper discovers the inefficiency of the existing designs and pushes the performance of collectives close to the theoretical limit.
+% In addition, although the implementation of fine-grained cache hints is shared memory, it is also applicable to kernel modules.
+
+% We observed that there are two issues for the prior shared-memory based collectives.
+%the existing collective implementations 
+%The problem with current algorithms is that they incur much extra data access volume caused by virtual address isolation between processes.
+%虽然算法层次的设计是面向共享内存规约的，但是访存效率的优化却是通用的，所以这里我是把shared-memory based改成intra-node，是否更准确？
+%This paper targets intra-node MPI collectives optimization within a single computing node. Our work aims to address two limitations of existing solutions. (\textbf{IS-1}) The first is the redundant data movement for performing 
+%reduction collectives
+%when processes copy data from its send buffer to the memory shared among MPI processes. 
+
+%We empirically show that such redundant data movements may take up 40\% of the total data accesses.
+%(\textbf{IS-2}) The second is the expensive request for ownership (RFO~\footnote{When a store instruction encounters a cache miss, the target data is first loaded into the cache through the RFO reading, and then the process stores the data. }) overhead of the widely used pipelined intra-node collective implementation ~\cite{bayatpour2017scalable,jain2018framework,bayatpour2018salar,kumar2016optimization}.  
+
+%In the streaming store, the RFO reading will 
+%occupy a decent percent of the memory access bandwidth. Non-temporal stores solve the RFO overhead, but current designs fail to address it properly.
+
+
+
+%这一部分讲现有共享内存规约算法由于进程间地址隔离造成的冗余数据访问量问题，并可通过算法设计来减少。
+%\cparagraph{IS-1: Reducing the data access volume of shared memory reduction collectives}
+%\cparagraph{IS-1: There exist redundant data movements for shared memory reduction collectives}
+% The virtual address isolation is an obstacle for shared memory collectives. 
+%Even if there is global shared memory, the data must be copied from send buffer to shared memory, and then reduction processes access the data again, which incurs redundant data accesses.
+%For shared memory reduction collectives like DPML~\cite{bayatpour2017scalable}, it copies the whole send buffer to shared memory and then processes read the data again for reduction.
+%In the tree-based reduction algorithm (e.g., RG~\cite{jain2018framework}), the leaf processes must first copy the send buffer, and the parent processes then read the data.
+%We find that we can reduce the data copy of shared memory reduction through algorithm design and make the reduction algorithm has a close data access volume to that of the threading implementation.
+%in the multi-thread environment.
+% MPI1-based algorithms exchange data between processes through Send\_Recv. 
+% From the view of memory access, a Send\_Recv needs at least one memory copy, even if there are kernel-assistant modules.
+% For bandwidth optimal ring all-reduce~\cite{patarasuk2009bandwidth}, each process sends and receives a message from its neighboring processes, 
+% then reads the data from memory for calculation. 
+% From the memory perspective, the same data is accessed multiple times ( Send\_Recv and reduction), which leads to a larger data access volume.
+% The same things goes for collectives designs (DPML~\cite{bayatpour2017scalable} and RG~\cite{jain2018framework}) based on a shared memory.
+% In DPML and RG reduction, due to the virtual address space isolation between processes, 
+% the data is copied to the shared memory, and then the process can perform the reduction.
+% Although some special kernel modules like XPMEM~\cite{woodacre2005sgi} allow direct access to private addresses between processes, they require startup overhead and additional module support.
+
+    
+%这一部分讲现有流水化聚合算法由于RFO开销会造成的数据访问带宽效率低的问题，并且这一问题和底层使用sendrecv/共享内存/内核模块实现无关。
+% 这一问题可以通过直接使用non-temporal访存来解决访存效率低的问题。
+% 同时由于non-temporal访存并不适用与所有情景，在什么时候使用non-temporal访存是由此衍生的问题。
+%\cparagraph{IS-2: Improving the data access efficiency of pipelined collectives}
+% \cparagraph{IS-2: The prior pipelined collectives  fail to 
+% identify the right time to use non-streaming stores}
+
+%Improving the data access efficiency of pipelined collectives}
+%According to our observation and others' research~\cite{hofmann2016analysis}, 
+%because of the Request For Ownership (RFO) overhead
+%我根据图片中的内容修改了IS-2。强调现有工作未能发现流水化算法低效数据访问带宽的原因这个问题。然后首先说明了什么是RFO开销，再说为什么流水化算法会存在RFO开销，从而导致低效数据访问带宽，最后说虽然有一个工作直接使用NT store实现聚合通信，但是它只用于socket间通信，而且没有意识到RFO开销这个本质原因。最后说明在聚合通信中when和where使用NT访存是一个挑战。
+%\cparagraph{IS-2: The prior pipelined collectives fail to identify when and where to use non-temporal stores}
+%Due to the Request For Ownership (RFO) overhead,
+%caching data might hurt the achievable bandwidth on the streaming store~\cite{hofmann2016analysis}.  
+%On classical MESI cache coherence protocols, when a process tries to write into a cache line that is in the shared (S) or invalid (I) states, there is an RFO reading that reads the buffer to the local cache than invalid other cache copies.
+%After the RFO reading, the processes write data to its local cache.
+%So, when processing contiguous write streaming data, the data is read to the cache and written back to memory when cache capacity is insufficient.
+%In this case, RFO reading and process writing cause inefficient use of memory bandwidth.
+%Prior works use non-temporal (NT) memory hints to optimize the STREAM memory bandwidth test and \texttt{memmove} function in C library~\cite{hofmann2016analysis,kappes2021asterope}.
+%When issuing a storing instruction with the NT memory hint, it will avoid allocating resources in the shared last-level cache (SLLC)~\cite{sandberg2010reducing}, 
+%which avoids RFO reading and works well for streaming data access.
+%However, we find that these optimized \texttt{memmove} functions failed to capture the memory access pattern of the pipelined collective algorithms because the large message is chunked into slices, and the slice may be smaller than the threshold of using the NT memory access, 
+%which causes inefficiency in data access bandwidth.
+%A study~\cite{wang2010can} directly uses the NT store for MPI collectives.
+%But the study uses it on inter-socket communication and doesn't realize the RFO overhead's essence. 
+%Since NT memory access does not work well in all situations, deciding when and where to use NT data access is a challenge that prior works fail to solve.
+% Although, there is a study~\cite{wang2010can} that uses the NT store for MPI collectives.
+% But it doesn't realize the RFO overhead's essence and focuses on inter-socket communication. 
+% Besides, since the NT memory access does not work well in all situations, its performance is related to the cache capacity and the work data size of the algorithm.
+% Thus, another unsolved problem is deciding when to use NT data access.
+% But little research found that RFO overhead severely downgrades collective communication performance.
+
+
+%Above two aspects provide the opportunity for this paper to redesign collective communication from the view of memory access.
+%\FIXME{describe how you address the problem}
+
+
+Our work aims to address the two aforementioned drawbacks on memory accesses when performing MPI collectives on shared-memory multi-cores. 
+To reduce redundant data movements during the reduction process, 
+we improve the reduction algorithm by splitting the message buffer and 
+changing their operating order. 
+This step aims to decrease the overhead of the copy-in data movements. 
+To minimize the RFO overhead for pipelined collectives, 
+we implement two memory copy operations with/without the non-temporal instructions and 
+develop an analytical model for deciding when and where to use them.
+
+We implemented and integrated our techniques as a collective library named \SystemName, which is integrated with the widely used Open MPI library. 
+We evaluate \SystemName
+on two multi-core clusters with 64 cores and 48 cores per node.
+Experimental results show that \SystemName provides a significant speedup compared to the state-of-the-art collective implementations, with improvements ranging from 1.2x to 6.4x.
+When applying our optimization to two real-life workloads, Adaptive Mesh Refinement Mini-App (MiniAMR) and the training of distributed convolutional neural networks (CNNs),  our approach achieves a speedup of 1.3x-1.7x on MiniAMR and 
+improves the CNN training throughput by 1.8x-2.0x.
+Besides, we have deployed \SystemName onto production supercomputer centers. 
+
+
+
+% \begin{figure}[t!]
+%     %\vspace{-0.4cm}
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{./figure/ring_reduce_scatter}
+%     %\vspace{-0.4cm}
+%     \caption{Demonstrating the Ring reduction algorithm with three processes (Ra, Rb, and Rc).}
+%     \label{ring_RS}
+%     %\vspace{-0.4cm}
+% \end{figure}
+
+This paper makes the following contributions:
+% \vspace{-0.2cm}
+\begin{itemize}
+    \item It presents a novel intra-node reduction algorithm to eliminate the redundant data movements for MPI collectives.  
+    \item It proposes a fine-grained heuristic to better utilize the non-temporal instructions to optimize pipelined MPI collectives. 
+    \item It provides a set of analytical models to guide the optimization of intra-node MPI collectives.
+\end{itemize}

@@ -1,0 +1,16 @@
+/mnt/d/工作空间/mpi-yhccl/build/CMakeFiles/rebuild_cache.dir
+/mnt/d/工作空间/mpi-yhccl/build/CMakeFiles/edit_cache.dir
+/mnt/d/工作空间/mpi-yhccl/build/yhccl_allreduce_pjt/CMakeFiles/rebuild_cache.dir
+/mnt/d/工作空间/mpi-yhccl/build/yhccl_allreduce_pjt/CMakeFiles/yhccl_static.dir
+/mnt/d/工作空间/mpi-yhccl/build/yhccl_allreduce_pjt/CMakeFiles/edit_cache.dir
+/mnt/d/工作空间/mpi-yhccl/build/yhccl_allreduce_pjt/CMakeFiles/yhccl.dir
+/mnt/d/工作空间/mpi-yhccl/build/test/CMakeFiles/rebuild_cache.dir
+/mnt/d/工作空间/mpi-yhccl/build/test/CMakeFiles/reduce.dir
+/mnt/d/工作空间/mpi-yhccl/build/test/CMakeFiles/papi_single_allreduce.dir
+/mnt/d/工作空间/mpi-yhccl/build/test/CMakeFiles/bcast.dir
+/mnt/d/工作空间/mpi-yhccl/build/test/CMakeFiles/baidu_allreduce.dir
+/mnt/d/工作空间/mpi-yhccl/build/test/CMakeFiles/edit_cache.dir
+/mnt/d/工作空间/mpi-yhccl/build/test/CMakeFiles/allreduce.dir
+/mnt/d/工作空间/mpi-yhccl/build/test/CMakeFiles/allgather.dir
+/mnt/d/工作空间/mpi-yhccl/build/test/CMakeFiles/Reducescatter.dir
+/mnt/d/工作空间/mpi-yhccl/build/test/CMakeFiles/stream.dir

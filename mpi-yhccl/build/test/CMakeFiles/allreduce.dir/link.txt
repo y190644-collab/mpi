@@ -1,0 +1,1 @@
+mpicxx   -fopenmp    -rdynamic CMakeFiles/allreduce.dir/allreduce.cc.o  -o ../build/test/allreduce   -L/mnt/d/工作空间/mpi-yhccl/build/build/lib  -L/usr/local/glex/lib  -L/public3/home/sc53841/papi-6.0.0/build/lib  -Wl,-rpath,/mnt/d/工作空间/mpi-yhccl/build/build/lib:/usr/local/glex/lib:/public3/home/sc53841/papi-6.0.0/build/lib -lyhccl -lpthread -lm -lrt -lstdc++ 

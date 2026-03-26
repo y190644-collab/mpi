@@ -1,0 +1,225 @@
+
+Reviewer 1	 top
+
+ Summary and High Level Discussion
+monospace
+The paper focuses on MPI collectives over shared memory multi-cores. The first motivation for this work is redundant data movements between the process virtual memory and some shared memory buffer, while the authors identify kernel-level zero-copy methods us insufficient or unavailable. Focusing on this issue, the authors propose movement-avoiding MPI reduction operations, by looking at the sliced reduction problem as an optimization problem, trying to solve for the minimum total copy of all reduction nodes, assuming that some reductions can be done in the local memory, thus avoiding redundant data copies. The second motivation for this work is the fact the non-temporal copies can achieve higher bandwidth and can be effectively used if the stored data is not to be used soon. The authors design an adaptive memory copy, which uses a temporal/non-temporal hint, the work data size and the available cache capacity to select between temporal and non-temporal copies. They then redesign pipelined collective operations to use the adaptive copy. Their implementations are evaluated on two different nodes, against existing shared-memory collective algorithms that use copy-in/copy-out, as well as against using temporal copies only, non-temporal copies only, and memmove instead of adaptive copy, and against state-of-the art MPI implementations, showing that their design can outperform most other approaches for messages larger than 64KB. They additionally evaluate their implementation's scalability, showing benefits on a single node and on multi-node setups. Finally, they use mini-AMR and DNN training on up to 64 and 256 nodes respectively, and compare against OpenMPI, showing performance benefits for both applications.
+
+ Strengths
+monospacemarkdown
+The paper works on a significant problem.
+Both core ideas of the paper revolve around movement-avoidance and optimal usage of the memory bandwidth, offering not only performance but potentially energy efficiency benefits as well.
+The evaluation is thorough and extensive, definitively showing the benefits from the applied techniques for collectives that involve longer message sizes.
+
+ Weaknesses
+monospacemarkdown
+There is one aspect that is not discussed enough in the paper, apart from the socket-aware optimization for the movement-avoiding reductions, that of synchronization. This appears to be a limiting factor for the authors' approach for shorter messages - while not necessary a limitation.
+
+ Comments for Rebuttal
+monospacemarkdown
+Can you expand on the synchronization of the movement-avoiding reductions? My understanding is that, with your reduction-tree approach, synchronization is required before every partial reduction, as one process will always need to copy-in. How is this implemented? Can this become a limitation for your work for even larger message sizes in future architectures compared to, e.g. DPML or RG, which require more memory movements but possibly less synchronization?
+In Figure 16b, why does MVAPICH2 and OpenMPI-hcoll perform better than YHCCL for smaller messages?
+In Figures 12-14, for a particular set of message sizes, nt-copy incurs extreme overheads. Do you have any indication as to what causes this behavior?
+There are a few particular cases in Figures 9-11 where your MA algorithm performs worse than its socket-aware counterpart. Can you identify some reason for this?
+
+ Detailed Comments for Authors
+monospacemarkdown
+Comments on Figures:
+The scale of Figures 12a, 12b hide the actual overhead of nt-copy.
+Figure 16b refers to "Redesigned", where I assume you mean "YHCCL".
+You could consider showing your results in terms of absolute execution time than relative overhead. Since in your text, you actually refer to speedups instead, showing absolute execution times can help understand the scalability of the various algorithms/implementations you evaluate.
+Comments on text:
+You should proofread the text for minor errors.
+You may consider including a table with the algorithms and mechanisms used by the SotA MPI implementations.
+(relevant to rebuttal comment) You may also consider addressing the cost of synchronization in the same way you formally define and compare the memory movement costs per algorithm.
+In Figure 3, you show only overheads, without specifying the system or the number of processes in the text.
+
+Scored Review Questions
+
+rec 
+pap355s2	ACCEPT (4)
+
+Reviewer 2	 top
+
+ Summary and High Level Discussion
+monospace
+The paper describes the optimization of some collective operations in MPI for shared memory machines. The optimization mainly targets collective operations with larger message sizes, since they mainly optimize strided communication.
+The first optimization addresses reduce-style operations. They minimize copy operations by changing the order of reduce operations in the reduce tree. They also add some optimizations for NUMA machines.
+The second optimization targets broadcast, allgather, and reduce. They optimize the copy operation by designing a new, adaptive copy operation that uses either nt-copy or t-copy, depending on various parameters, such as cache size and stride size. They compare the collective operations with some state-of-the-art implementations of these collective operations using microbenchmarks on different machines. They also compare it with openMPI on two mini-applications.
+The library can be used together with openMPI and does not require any changes in the application.
+Collective operations are an important topic. As single nodes get more and more cores, optimizing shared memory collective operations is also important for scalability.
+
+ Strengths
+monospacemarkdown
++Addresses an important topic and is within the scope of the SC
+Well written and easy to follow
+Performance results are promising and in most cases better than any other case
+Evaluated on a variety of machines
+Evaluated using miniApps
+The optimization of the reduce operations is - on the one hand simple, on the other hand successful, I like this kind of work
+
+ Weaknesses
+monospacemarkdown
+Many points in the evaluation are not clear to me: Why are different ranges of message sizes a chosen for the different benchmarks? Sometimes the shown results start with 8kb, sometimes with 128kb. Even though I can see a certain systematic approach here, it would be nice to be more consistent, otherwise you get the feeling that the results are being glossed over.
+It is well stated in the text that Rabenseiger and Ring are based on send/recv operations. Therefore, it should also be made clearer that this leads to further overhead.
+It is not clear how the collective operations are designed for the multi-node case. A few more details would be helpful hereThe paper does not make clear that all these optimizations are only relevant for larger message sizes. This should be clarified.
+In fact, the paper has two topics/optimizations that are only slightly related. However, I think that only one of these optimizations would not be a sufficient contribution.
+
+ Comments for Rebuttal
+monospacemarkdown
+Please make it clearer and better explain why and which sizes are shown for which micro benchmarks.
+Please better limit the topic of the article (large sizes).
+Can you explain what algorithm is used in Figure 12?
+How are the multi-node collectives implemented? Do you use a hierarchical approach?
+
+ Detailed Comments for Authors
+monospace
+Overall, I like the paper because it is well written and addresses an important and relevant issue. Since it uses two different optimization techniques - both of which are probably interesting for other topics as well - I think it is sufficient.
+I don't like the evaluation, because the chosen sizes unfortunately have a somewhat unpleasant aftertaste, because one has the feeling that not everything is shown. Therefore, if I were the authors, I would limit the work a bit more clearly and note for which "types" of collective operations it makes so much sense - and how to set this.
+Some minor remarks:
+I think there is an error in figure 6 for step 0. The copied parts should be c_1, a_2 and b_3 (this took me some time because the image was confusing).
+In section 6.1 it should be tuned, not turned.
+
+Scored Review Questions
+
+rec 
+pap355s2	ACCEPT (4)
+
+Reviewer 3	 top
+
+ Summary and High Level Discussion
+monospace
+The work is on reducing redundant data movements, thus making
+the implementation of MPI collectives more performant. By designing a familyf of better MPI reduction algorithms, this overhead can be mitigated. This is done by basically splitting the message buffer and changing their operation order.
+
+Second, the request-for-ownership cache events are a net waste, as there is hardly any reuse. This is overcome by developing two memory copy operations with/without non-temporal instructions and developing an analytical model for deciding when and where to use them.
+
+The results bear out in OpenMPI on two benchmarks - AMR and CNN training.
+
+ Strengths
+monospace
+Shared memory collective optimization is an increasing need.
+
+The presentation is nice and hierarchical with the details introduced step by step.
+
+ Weaknesses
+monospace
+No discussion of heterogeneity.
+
+ Comments for Rebuttal
+monospacemarkdown
+How will this scheme be changed if you have to accommodate NCCL collectives also in an MPI system? This may become increasingly important given the heterogeneity of shared memory nodes.
+
+If you were to incorporate lossless or lossy data compression into the collectives, will you be able to further optimize? What will be the changes in your algorithms? How will you adjust the collectives as a function of error rates? Insights into these would be helpful.
+
+ Detailed Comments for Authors
+monospace
+The two metrics proposed are data access volume and data access bandwitdh (DAV and DAB) with "V" as the data access volume.
+
+Shared memory approach is preferred via copy-in and copy-out (not kernel-assisted single-copy mechanisms).
+
+Minimize copy-in o/h. At the implementation level, they design an adaptive non-temporal hint implementation for pipelined collective to lower the impact of the RFO overhead.
+
+Sec 3.1 formulates an optimization problem to reduce total copy of all reduction nodes in the sliced scheme. This applies to all reduction algos.
+
+They then present movement-avoiding collectives, summarizing YHCCL's all-reduce and reduce DAVs.
+
+Sec4 is on the use of non-temporal collectives. They model adaptive non-temporal stores. The idea is to schedule t-copy and nt-copy instructions based on the higher bandwidths of the latter.
+
+The summary of their evaluations is that YHCCL outperforms other implementations on memory-intensive cases, focusing on the collectives. In sec 6.4, they move to evaluation in real applications.
+
+What is striking is the uniform time-overhead profile of YHCCL.
+
+** post-rebuttal **
+
+Very good line of work - plz bring forth the relevance to heterogeneity and future work directions in your final writeup
+
+Scored Review Questions
+
+rec 
+pap355s2	ACCEPT (4)
+
+Reviewer 4	 top
+
+ Summary and High Level Discussion
+monospace
+This work presents an analysis of shared memory communication in MPI collective communication and several techniques that can be used to minimize data copying overheads.
+
+ Strengths
+monospace
+Shared memory communication is an often overlooked optimization space; however, its importance has grown significantly over the past decade. It's great to see this level of analysis applied to this problem and results without using kernel hacks that bypass important security mechanisms. The attention to how to effectively use nontemporal stores and avoid extraneous data movement are very useful results.
+
+ Weaknesses
+monospace
+The work has focused on what many HPC folks would consider to be large message collectives. It would be beneficial to also show data for small messages, even if it the performance of the proposed approach is not competitive. When we optimize collectives, we typically will choose from several algorithms based on the parameters of the operation. Data to identify when the proposed algorithm is beneficial is one thing that's missing from this work.
+
+The work does not delve into the virtual topology that connects processes within the node. For example, collectives can be structured to avoid oversubscribing coherent links between processors. Typically, NUMA distance can be used for such an analysis.
+
+Analysis or discussion of how nontemporal data movement can generate both positive and negative interference in the cache would also enhance the work. For example, with blocking collectives the application may immediately consume the result buffer and allocating it in cache can be beneficial. The say may not be true for nonblocking collectives where the application may perform other computation prior to accessing the result buffer.
+
+ Comments for Rebuttal
+monospace
+Fig. 18 - This appears to be a fixed overhead. Can you clarify what's happening in these graphs?
+
+ Detailed Comments for Authors
+monospace
+
+The details on many of the graphs are small and are not possible to read without zooming in quite a bit.
+
+
+Fig. 18 - This appears to be a fixed overhead. Can you clarify what's happening in these graphs?
+
+
+Scored Review Questions
+
+rec 
+pap355s2	ACCEPT (4)
+
+
+ 
+Authors' Rebuttal Of Reviews	 top
+Rebuttal of Reviews
+Rebuttal:
+monospacemarkdown
+We thank the reviewers for their insightful feedback.
+
+Reviewer 1
+1.1 Synchronization implementation
+We use atomic operations to update a flag held by each process for synchronization and signaling between children and parents in the reduction tree.
+
+The synchronization overhead of our approach can grow as we increase the number of parallel processes (e.g., on future architectures with more cores). However, the reduction in memory overhead given by our approach (up to 40% reduction over DPML and RG) should amortise the synchronization overhead. We will explain.
+
+1.2 In Figure-16b (multiple-node), MVAPICH2, and OMPI-hcoll perform better on small messages.
+Figure 16b shows inter-node communication performance, where the tree-based implementations of MVAPICH2 and OpenMPI-hcoll have advantages over the ring-based strategy used by YHCCL on small messages. We will clarify.
+
+1.3 Figures-12-14, nt-copy incurs extreme overheads on cases.
+These are small messages that can be entirely cached, but nt-copy forces the cache line to be written back to the memory for each store operation, incurring unnecessary overhead. Will clarify.
+
+1.4 Figures 9b-11b, in some cases, MA reduction performs better than socket-aware MA.
+The socket-aware MA incurs less synchronization compared to MA, but it requires an extra buffer and additional data movements. In some cases, when the socket-aware MA buffer cannot be fitted into a smaller cache, it may perform worse than MA reduction due to cache misses. Will clarify.
+
+1.5 Detailed comments
+We will make all the suggested changes, including updating the figures, providing raw execution time, formalizing the synchronization overhead, and adding a table to position our work w.r.t SOTA MPI implementations.
+
+Reviewer 2
+2.1 Why and which message sizes are used for each benchmark
+We didn’t present all the message sizes due to space constraints. However, our evaluation was performed on the same set of message sizes where the performance trend is consistent. We will show results on consistent message size settings in camera-ready and explain.
+
+2.2 State send/recv leads to extra overheads
+Will do.
+
+2.3 Limiting the topic (large message) and setting the scope.
+Agree. We will add a paragraph to define the scope of this work. Thank you.
+
+
+2.6 Detailed comments
+We will make all the suggested changes. See also 2.1.
+
+
+
+
+
+4.4 Small graphs
+We will improve the graph presentations.
+
+

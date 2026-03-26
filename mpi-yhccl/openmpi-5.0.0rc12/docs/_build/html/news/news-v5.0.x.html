@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>17.2. Open MPI v5.0.x series &mdash; Open MPI 5.0.0rc12 documentation</title>
+      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/underscore.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="17.3. Open MPI v4.1.x series" href="news-v4.1.x.html" />
+    <link rel="prev" title="17.1. Main updates (not on release branches yet)" href="news-main.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../index.html" class="icon icon-home"> Open MPI
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">1. Quick start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-help.html">2. Getting help</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../release-notes/index.html">3. Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installing-open-mpi/index.html">4. Building and installing Open MPI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/index.html">5. Open MPI-specific features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../validate.html">6. Validating your installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../version-numbering.html">7. Version numbers and compatibility</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mca.html">8. The Modular Component Architecture (MCA)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../building-apps/index.html">9. Building MPI applications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../launching-apps/index.html">10. Launching MPI applications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tuning-apps/index.html">11. Run-time operation and tuning MPI applications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../app-debug/index.html">12. Debugging Open MPI Parallel Applications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developers/index.html">13. Developer’s guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">14. Contributing to Open MPI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../license/index.html">15. License</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../history.html">16. History of Open MPI</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">17. News</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="news-main.html">17.1. Main updates (not on release branches yet)</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">17.2. Open MPI v5.0.x series</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#open-mpi-version-5-0-0rc12">17.2.1. Open MPI version 5.0.0rc12</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="news-v4.1.x.html">17.3. Open MPI v4.1.x series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="news-v4.0.x.html">17.4. Open MPI v4.0.x series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="news-v3.1.x.html">17.5. Open MPI v3.1.x series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="news-v3.0.x.html">17.6. Open MPI v3.0.x series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="news-v2.x.html">17.7. Open MPI v2.x series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="news-v1.x.html">17.8. Open MPI v1.x series</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../man-openmpi/index.html">18. Open MPI manual pages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../man-openshmem/index.html">19. OpenSHMEM manual pages</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Open MPI</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html"><span class="section-number">17. </span>News</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">17.2. </span>Open MPI v5.0.x series</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/news/news-v5.0.x.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <div class="section" id="open-mpi-v5-0-x-series">
+<h1><span class="section-number">17.2. </span>Open MPI v5.0.x series<a class="headerlink" href="#open-mpi-v5-0-x-series" title="Permalink to this heading"></a></h1>
+<p>This file contains all the NEWS updates for the Open MPI v5.0.x
+series, in reverse chronological order.</p>
+<div class="section" id="open-mpi-version-5-0-0rc12">
+<h2><span class="section-number">17.2.1. </span>Open MPI version 5.0.0rc12<a class="headerlink" href="#open-mpi-version-5-0-0rc12" title="Permalink to this heading"></a></h2>
+<dl class="field-list simple">
+<dt class="field-odd">Date</dt>
+<dd class="field-odd"><p>19 May 2023</p>
+</dd>
+</dl>
+<div class="warning admonition">
+<p class="admonition-title">MPIR API has been removed</p>
+<p>As was announced in summer 2017, Open MPI has removed support of
+MPIR-based tools beginning with the release of Open MPI v5.0.0.</p>
+<p>The new PRRTE based runtime environment supports PMIx-tools API
+instead of the legacy MPIR API for debugging parallel jobs.</p>
+<p>See <a class="reference external" href="https://github.com/openpmix/mpir-to-pmix-guide">https://github.com/openpmix/mpir-to-pmix-guide</a> for more
+information.</p>
+</div>
+<div class="note admonition">
+<p class="admonition-title">zlib is suggested for better user experience</p>
+<p>PMIx will optionally use zlib to compress large data streams.
+This may result in faster startup times and
+smaller memory footprints (compared to not using compression).
+The Open MPI community recommends building zlib support with PMIx,
+regardless of whether you are using an externally-installed PMIx or
+the PMIx that is installed with Open MPI.</p>
+</div>
+<div class="admonition caution">
+<p class="admonition-title">Caution</p>
+<p>Open MPI no longer builds 3rd-party packages
+such as Libevent, HWLOC, PMIx, and PRRTE as MCA components
+and instead:</p>
+<ol class="arabic simple">
+<li><p>Relies on external libraries whenever possible, and</p></li>
+<li><p>Builds the 3rd party libraries only if needed, and as independent
+libraries, rather than linked into the Open MPI core libraries.</p></li>
+</ol>
+</div>
+<ul class="simple">
+<li><p>Changes since rc11:
+- accelerator/rocm: add SYNC_MEMOPS support
+- Updated PMIx, PRRTe, and OAC submodule pointers.
+- Fixe in mca_btl_ofi_flush() in multi threaded environment.
+- smcuda: fix an edge case when using enable mca dso
+- Fix MPI_Session_init bug if all previous sessions are finalized..
+- Fix mpi4py hang in intercomm_create_from_groups.
+- Fix finalize segfault with OSHMEM 4.1.5
+- Update FAQ content.
+- Improve AVX* detection. Fixes op/avx link failure with nvhpc compiler.
+- Fix incorrect results with pml/ucx using Intel compiler.
+- Fix segfault when broadcasting large MPI structs.
+- Add platform files for Google Cloud HPC.
+- UCC/HCOLL: Fix waitall for non blokcing collectives.
+- check for MPI_T.3 (not MPI_T.5). Fix pre-built docs check.</p></li>
+<li><p>All other notable updates for v5.0.0:
+- Updated PMIx to the <code class="docutils literal notranslate"><span class="pre">v4.2</span></code> branch - current hash: <code class="docutils literal notranslate"><span class="pre">1492c0b3</span></code>.
+- Updated PRRTE to the <code class="docutils literal notranslate"><span class="pre">v3.0</span></code> branch - current hash: <code class="docutils literal notranslate"><span class="pre">4636ea79dc</span></code>.</p>
+<ul>
+<li><p>New Features:</p>
+<ul>
+<li><p>ULFM Fault Tolerance support has been added. See <a class="reference internal" href="../features/ulfm.html#ulfm-label"><span class="std std-ref">the ULFM section</span></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CUDA</span></code> is now supported in the <code class="docutils literal notranslate"><span class="pre">ofi</span></code> MTL.</p></li>
+<li><p>mpirun option <code class="docutils literal notranslate"><span class="pre">--mca</span> <span class="pre">ompi_display_comm</span> <span class="pre">mpi_init</span></code>/<code class="docutils literal notranslate"><span class="pre">mpi_finalize</span></code>
+has been added. This enables a communication protocol report:
+when <code class="docutils literal notranslate"><span class="pre">MPI_Init</span></code> is invoked (using the <code class="docutils literal notranslate"><span class="pre">mpi_init</span></code> value) and/or
+when <code class="docutils literal notranslate"><span class="pre">MPI_Finalize</span></code> is invoked (using the <code class="docutils literal notranslate"><span class="pre">mpi_finalize</span></code> value).</p></li>
+<li><p>The threading framework has been added to allow building OMPI with different
+threading libraries. It currently supports Argobots, Qthreads, and Pthreads.
+See the <code class="docutils literal notranslate"><span class="pre">--with-threads</span></code> option in the <code class="docutils literal notranslate"><span class="pre">configure</span></code> command.
+Thanks to Shintaro Iwasaki and Jan Ciesko for their contributions to
+this effort.</p></li>
+<li><p>New Thread Local Storage API: Removes global visibility of TLS structures
+and allows for dynamic TLS handling.</p></li>
+<li><p>Added new <code class="docutils literal notranslate"><span class="pre">Accelerator</span></code> gpu framework. <code class="docutils literal notranslate"><span class="pre">CUDA</span></code> specific code was replaced with
+a generic framework that standardizes various device features such as copies or
+pointer type detection. This allows for modularized implementation of various
+devices such as the newly introduced ROCm Accelerator component. The redesign
+also allows for Open MPI builds to be shipped with <code class="docutils literal notranslate"><span class="pre">CUDA</span></code> support enabled
+without requiring <code class="docutils literal notranslate"><span class="pre">CUDA</span></code> libraries.</p></li>
+<li><p>Added load-linked, store-conditional atomics support for AArch64.</p></li>
+<li><p>Added atomicity support to the <code class="docutils literal notranslate"><span class="pre">ompio</span></code> component.</p></li>
+<li><p>Added support for MPI minimum alignment key to the one-sided <code class="docutils literal notranslate"><span class="pre">RDMA</span></code> component.</p></li>
+<li><p>Add ability to detect patched memory to <code class="docutils literal notranslate"><span class="pre">memory_patcher</span></code>. Thanks
+to Rich Welch for the contribution.</p></li>
+<li><p>coll/ucc: Added support for Scatter and Iscatter collectives.</p></li>
+</ul>
+</li>
+<li><p>MPI-4.0 updates and additions:</p>
+<ul>
+<li><p>Support for <code class="docutils literal notranslate"><span class="pre">MPI</span> <span class="pre">Sessions</span></code> has been added.</p></li>
+<li><p>Added partitioned communication using persistent sends
+and persistent receives.</p></li>
+<li><p>Added persistent collectives to the <code class="docutils literal notranslate"><span class="pre">MPI_</span></code> namespace
+(they were previously available via the <code class="docutils literal notranslate"><span class="pre">MPIX_</span></code> prefix).</p></li>
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">MPI_Isendrecv()</span></code> and its variants.</p></li>
+<li><p>Added support for <code class="docutils literal notranslate"><span class="pre">MPI_Comm_idup_with_info()</span></code>.</p></li>
+<li><p>Added support for <code class="docutils literal notranslate"><span class="pre">MPI_Info_get_string()</span></code>.</p></li>
+<li><p>Added support for <code class="docutils literal notranslate"><span class="pre">initial_error_handler</span></code> and the <code class="docutils literal notranslate"><span class="pre">ERRORS_ABORT</span></code> infrastructure.</p></li>
+<li><p>Added error handling for “unbound” errors to <code class="docutils literal notranslate"><span class="pre">MPI_COMM_SELF</span></code>.</p></li>
+<li><p>Made <code class="docutils literal notranslate"><span class="pre">MPI_Comm_get_info()</span></code>, <code class="docutils literal notranslate"><span class="pre">MPI_File_get_info()</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">MPI_Win_get_info()</span></code> compliant to the standard.</p></li>
+<li><p>Droped unknown/ignored info keys on communicators, files,
+and windows.</p></li>
+<li><p>Initial implementations of <code class="docutils literal notranslate"><span class="pre">MPI_COMM_TYPE_HW_GUIDED</span></code> and <code class="docutils literal notranslate"><span class="pre">MPI_COMM_TYPE_HW_GUIDED</span></code> added.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MPI_Info_get()</span></code> and <code class="docutils literal notranslate"><span class="pre">MPI_Infi_get_valuelen()</span></code> are now deprecated.</p></li>
+<li><p>Issue a deprecation warning when <code class="docutils literal notranslate"><span class="pre">MPI_Cancel()</span></code> is called for a non-blocking send request.</p></li>
+</ul>
+</li>
+<li><p>Transport updates and improvements</p>
+<ul>
+<li><p>One-sided Communication:</p>
+<ul>
+<li><p>Many MPI one-sided and RDMA emulation fixes for the <code class="docutils literal notranslate"><span class="pre">tcp</span></code> BTL.</p>
+<ul>
+<li><p>This patch series fixs many issues when running with
+<code class="docutils literal notranslate"><span class="pre">--mca</span> <span class="pre">osc</span> <span class="pre">rdma</span> <span class="pre">--mca</span> <span class="pre">btl</span> <span class="pre">tcp</span></code>, IE - TCP support for one sided
+MPI calls.</p></li>
+</ul>
+</li>
+<li><p>Many MPI one-sided fixes for the <code class="docutils literal notranslate"><span class="pre">ucx</span></code> BTL.</p></li>
+<li><p>Added support for <code class="docutils literal notranslate"><span class="pre">acc_single_intrinsic</span></code> to the one-sided <code class="docutils literal notranslate"><span class="pre">ucx</span></code> component.</p></li>
+<li><p>Removed the legacy <code class="docutils literal notranslate"><span class="pre">pt2pt</span></code> one-sided component. Users should use
+the <code class="docutils literal notranslate"><span class="pre">rdma</span></code> one-sided component instead with the <code class="docutils literal notranslate"><span class="pre">tcp</span></code> BTL and/or other BTLs
+to use MPI one sided-calls via TCP transport.</p></li>
+</ul>
+</li>
+<li><p>Updated the <code class="docutils literal notranslate"><span class="pre">tcp</span></code> BTL to use graph solving for global
+interface matching between peers in order to improve <code class="docutils literal notranslate"><span class="pre">MPI_Init()</span></code> wireup
+performance.</p></li>
+<li><p>OFI</p>
+<ul>
+<li><p>Improved support for the HPE SS11 network.</p></li>
+<li><p>Added cache bypass mechanism. This fixes conflicts
+with Libfabric, which has its own registration cache. This addes a bypass
+flag which can be used for providers known to have their own registration cache.</p></li>
+</ul>
+</li>
+<li><p>Shared Memory:</p>
+<ul>
+<li><p>The legacy <code class="docutils literal notranslate"><span class="pre">sm</span></code> (shared memory) BTL has been removed.
+The next-generation shared memory BTL <code class="docutils literal notranslate"><span class="pre">vader</span></code> replaces it,
+and has been renamed to be <code class="docutils literal notranslate"><span class="pre">sm</span></code> (<code class="docutils literal notranslate"><span class="pre">vader</span></code> will still work as an alias).</p></li>
+<li><p>Update the new <code class="docutils literal notranslate"><span class="pre">sm</span></code> BTL to not use Linux Cross Memory Attach (CMA) in user namespaces.</p></li>
+<li><p>Fixed a crash when using the new <code class="docutils literal notranslate"><span class="pre">sm</span></code> BTL when compiled with Linux Cross Memory Attach (<code class="docutils literal notranslate"><span class="pre">XPMEM</span></code>).
+Thanks to George Katevenis for reporting this issue.</p></li>
+</ul>
+</li>
+<li><p>Updated the <code class="docutils literal notranslate"><span class="pre">-mca</span> <span class="pre">pml</span></code> option to only accept one pml, not a list.</p></li>
+</ul>
+</li>
+<li><p>Deprecations and removals:</p>
+<ul>
+<li><p>ORTE, the underlying OMPI launcher has been removed, and replaced
+with The PMIx Reference RunTime Environment (<code class="docutils literal notranslate"><span class="pre">PRTE</span></code>).</p></li>
+<li><p>PMI support has been removed from Open MPI; now only PMIx is supported.
+Thanks to Zach Osman for removing config/opal_check_pmi.m4.</p></li>
+<li><p>Removed transports PML <code class="docutils literal notranslate"><span class="pre">yalla</span></code>, <code class="docutils literal notranslate"><span class="pre">mxm</span></code>, MTL <code class="docutils literal notranslate"><span class="pre">psm</span></code>, and <code class="docutils literal notranslate"><span class="pre">ikrit</span></code> components.
+These transports are no longer supported, and are replaced with <code class="docutils literal notranslate"><span class="pre">UCX</span></code>.</p></li>
+<li><p>Removed all vestiges of Checkpoint Restart (C/R) support.</p></li>
+<li><p>32 bit atomics are now only supported via C11 compliant compilers.</p></li>
+<li><p>Explicitly disable support for GNU gcc &lt; v4.8.1 (note: the default
+gcc compiler that is included in RHEL 7 is v4.8.5).</p></li>
+<li><p>Various atomics support removed: S390/s390x, Sparc v9, ARMv4 and ARMv5 with CMA
+support.</p></li>
+<li><p>The MPI C++ bindings have been removed.</p></li>
+<li><p>The mpirun options <code class="docutils literal notranslate"><span class="pre">--am</span></code> and <code class="docutils literal notranslate"><span class="pre">--amca</span></code> options have been deprecated.</p></li>
+<li><p>ompi/contrib: Removed <code class="docutils literal notranslate"><span class="pre">libompitrace</span></code>.
+This library was incomplete and unmaintained. If needed, it
+is available in the v4/v4.1 series.</p></li>
+<li><p>The rankfile format no longer supports physical processor locations. Only logical processor locations are supported.</p></li>
+<li><p>32-bit builds have been disabled. Building Open MPI in a 32-bit environment is no longer supported.</p></li>
+</ul>
+</li>
+<li><p>HWLOC updates:</p>
+<ul>
+<li><p>Open MPI now requires HWLOC v1.11.0 or later.</p></li>
+<li><p>The internal HWLOC shipped with OMPI has been updated to v2.7.1.</p></li>
+<li><p>Enable –enable-plugins when appropriate.</p></li>
+</ul>
+</li>
+<li><p>Documentation updates and improvements:</p>
+<ul>
+<li><p>Open MPI now uses readthedocs.io for all documentation.</p></li>
+<li><p>Converted man pages to markdown. Thanks to Fangcong Yin for their contribution
+to this effort.</p></li>
+<li><p>Various <code class="docutils literal notranslate"><span class="pre">README.md</span></code> and <code class="docutils literal notranslate"><span class="pre">HACKING.md</span></code> fixes - thanks to: Yixin Zhang, Samuel Cho,
+Robert Langfield, Alex Ross, Sophia Fang, mitchelltopaloglu, Evstrife, Hao Tong
+and Lachlan Bell for their contributions.</p></li>
+<li><p>Various CUDA documentation fixes. Thanks to Simon Byrne for finding
+and fixing these typos.</p></li>
+</ul>
+</li>
+<li><p>Build updates and fixes:</p>
+<ul>
+<li><p>Various changes and cleanup to fix, and better support the static building of Open MPI.</p></li>
+<li><p>Change the default component build behavior to prefer building
+components as part of the core Open MPI library instead of individual DSOs.
+Currently, this means the Open SHMEM layer will only build if
+the UCX library is found.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">autogen.pl</span></code> now supports a <code class="docutils literal notranslate"><span class="pre">-j</span></code> option to run multi-threaded.
+Users can also use the environment variable <code class="docutils literal notranslate"><span class="pre">AUTOMAKE_JOBS</span></code>.</p></li>
+<li><p>Updated <code class="docutils literal notranslate"><span class="pre">autogen.pl</span></code> to support macOS Big Sur. Thanks to
+&#64;fxcoudert for reporting the issue.</p></li>
+<li><p>Fixed bug where <code class="docutils literal notranslate"><span class="pre">autogen.pl</span></code> would not ignore all
+excluded components when using the <code class="docutils literal notranslate"><span class="pre">--exclude</span></code> option.</p></li>
+<li><p>Fixed a bug the <code class="docutils literal notranslate"><span class="pre">-r</span></code> option of <code class="docutils literal notranslate"><span class="pre">buildrpm.sh</span></code> which would result
+in an rpm build failure. Thanks to John K. McIver III for reporting and fixing.</p></li>
+<li><p>Removed the <code class="docutils literal notranslate"><span class="pre">C++</span></code> compiler requirement to build Open MPI.</p></li>
+<li><p>Updates to improve the handling of the compiler version string in the build system.
+This fixes a compiler error with clang and armclang.</p></li>
+<li><p>Added OpenPMIx binaries to the build, including <code class="docutils literal notranslate"><span class="pre">pmix_info</span></code>.
+Thanks to Mamzi Bayatpour for their contribution to this effort.</p></li>
+<li><p>Open MPI now links to Libevent using <code class="docutils literal notranslate"><span class="pre">-levent_core</span></code>
+and <code class="docutils literal notranslate"><span class="pre">-levent_pthread</span></code> instead of <code class="docutils literal notranslate"><span class="pre">-levent</span></code>.</p></li>
+<li><p>Added support for setting the wrapper C compiler.
+This adds a new option: <code class="docutils literal notranslate"><span class="pre">--with-wrapper-cc=</span></code> to the <code class="docutils literal notranslate"><span class="pre">configure</span></code> command.</p></li>
+<li><p>Fixed compilation errors when running on IME file systems
+due to a missing header inclusion. Thanks to Sylvain Didelot for finding
+and fixing this issue.</p></li>
+<li><p>Add support for GNU Autoconf v2.7.x.</p></li>
+</ul>
+</li>
+<li><p>Other updates and bug fixes:</p>
+<ul>
+<li><p>Updated Open MPI to use <code class="docutils literal notranslate"><span class="pre">ROMIO</span></code> v3.4.1.</p></li>
+<li><p>common/ompio: implement pipelined read and write operation.
+This new new code path shows significant performance improvements for reading/writing
+device buffers compared to the previous implementation, and reduces the memory
+footprint of <code class="docutils literal notranslate"><span class="pre">OMPIO</span></code> by allocating smaller temporary buffers.</p></li>
+<li><p>Fixed Fortran-8-byte-INTEGER vs. C-4-byte-int issue in the <code class="docutils literal notranslate"><span class="pre">mpi_f08</span></code>
+MPI Fortran bindings module. Thanks to &#64;ahaichen for reporting the bug.</p></li>
+<li><p>Add missing <code class="docutils literal notranslate"><span class="pre">MPI_Status</span></code> conversion subroutines:
+<code class="docutils literal notranslate"><span class="pre">MPI_Status_c2f08()</span></code>, <code class="docutils literal notranslate"><span class="pre">MPI_Status_f082c()</span></code>, <code class="docutils literal notranslate"><span class="pre">MPI_Status_f082f()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">MPI_Status_f2f08()</span></code> and the <code class="docutils literal notranslate"><span class="pre">PMPI_*</span></code> related subroutines.</p></li>
+<li><p>Fixed Fortran keyword issue when compiling <code class="docutils literal notranslate"><span class="pre">oshmem_info</span></code>.
+Thanks to Pak Lui for finding and fixing the bug.</p></li>
+<li><p>Added check for Fortran <code class="docutils literal notranslate"><span class="pre">ISO_FORTRAN_ENV:REAL16</span></code>. Thanks to
+Jeff Hammond for reporting this issue.</p></li>
+<li><p>Fixed Fortran preprocessor issue with CPPFLAGS.
+Thanks to Jeff Hammond for reporting this issue.</p></li>
+<li><p>MPI module: added the mpi_f08 TYPE(MPI_*) types for Fortran.
+Thanks to George Katevenis for the report and their contribution to the patch.</p></li>
+<li><p>Fixed a typo in an error string when showing the stackframe. Thanks to
+Naribayashi Akira for finding and fixing the bug.</p></li>
+<li><p>Fixed output error strings and some comments in the Open MPI code base.
+Thanks to Julien Emmanuel for finding and fixing these issues.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">uct</span></code> BTL transport now supports <code class="docutils literal notranslate"><span class="pre">UCX</span></code> v1.9 and higher.
+There is no longer a maximum supported version.</p></li>
+<li><p>Updated the UCT BTL defaults to allow Mellanox HCAs
+(<code class="docutils literal notranslate"><span class="pre">mlx4_0</span></code>, and <code class="docutils literal notranslate"><span class="pre">mlx5_0</span></code>) for compatibility with the one-sided <code class="docutils literal notranslate"><span class="pre">rdma</span></code> component.</p></li>
+<li><p>Fixed a crash during CUDA initialization.
+Thanks to Yaz Saito for finding and fixing the bug.</p></li>
+<li><p>Singleton <code class="docutils literal notranslate"><span class="pre">MPI_Comm_spawn()</span></code> support has been fixed.</p></li>
+<li><p>PowerPC atomics: Force usage of ppc assembly by default.</p></li>
+<li><p>The default atomics have been changed to be GCC, with C11 as a fallback. C11 atomics incurs sequential
+memory ordering, which in most cases is not desired.</p></li>
+<li><p>Various datatype bugfixes and performance improvements.</p></li>
+<li><p>Various pack/unpack bugfixes and performance improvements.</p></li>
+<li><p>Various OSHMEM bugfixes and performance improvements.</p></li>
+<li><p>New algorithm for Allgather and Allgatherv has been added, based on the
+paper <em>“Sparbit: a new logarithmic-cost and data locality-aware MPI
+Allgather algorithm”</em>. Default algorithm selection rules are
+un-changed, to use these algorithms add:
+<code class="docutils literal notranslate"><span class="pre">--mca</span> <span class="pre">coll_tuned_allgather_algorithm</span> <span class="pre">sparbit</span></code> and/or
+<code class="docutils literal notranslate"><span class="pre">--mca</span> <span class="pre">coll_tuned_allgatherv_algorithm</span> <span class="pre">sparbit</span></code> to your <code class="docutils literal notranslate"><span class="pre">mpirun</span></code> command.
+Thanks to: Wilton Jaciel Loch, and Guilherme Koslovski for their contribution.</p></li>
+<li><p>Updated the usage of .gitmodules to use relative paths from
+absolute paths. This allows the submodule cloning to use the same
+protocol as OMPI cloning. Thanks to Felix Uhl for the contribution.</p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="news-main.html" class="btn btn-neutral float-left" title="17.1. Main updates (not on release branches yet)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="news-v4.1.x.html" class="btn btn-neutral float-right" title="17.3. Open MPI v4.1.x series" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2003-2023, The Open MPI Community.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,294 @@
+This is BibTeX, Version 0.99d (TeX Live 2022)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: ACM-Reference-Format.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Database file #1: refs.bib
+Warning--entry type for "OSUMPI" isn't style-file defined
+--line 70 of file refs.bib
+Warning--entry type for "linuxsource642" isn't style-file defined
+--line 77 of file refs.bib
+Warning--entry type for "MPICH" isn't style-file defined
+--line 82 of file refs.bib
+Warning--entry type for "OMPI" isn't style-file defined
+--line 87 of file refs.bib
+Warning--entry type for "IMPI" isn't style-file defined
+--line 96 of file refs.bib
+Warning--entry type for "MVAPICH" isn't style-file defined
+--line 101 of file refs.bib
+Repeated entry---line 129 of file refs.bib
+ : @inproceedings{hofmann2016analysis
+ :                                   ,
+I'm skipping whatever remains of this entry
+Repeated entry---line 137 of file refs.bib
+ : @inproceedings{kappes2021asterope
+ :                                  ,
+I'm skipping whatever remains of this entry
+Warning--entry type for "IMPIOPT" isn't style-file defined
+--line 311 of file refs.bib
+Warning--entry type for "HCOLL" isn't style-file defined
+--line 315 of file refs.bib
+Warning--entry type for "MVAPICH2UserGuide" isn't style-file defined
+--line 319 of file refs.bib
+Warning--entry type for "BompiWithUCX" isn't style-file defined
+--line 323 of file refs.bib
+Repeated entry---line 430 of file refs.bib
+ : @article{woodacre2005sgi
+ :                         ,
+I'm skipping whatever remains of this entry
+Repeated entry---line 655 of file refs.bib
+ : @inproceedings{chakraborty2017contention
+ :                                         ,
+I'm skipping whatever remains of this entry
+Repeated entry---line 740 of file refs.bib
+ : @article{thakur2005optimization
+ :                                ,
+I'm skipping whatever remains of this entry
+Repeated entry---line 756 of file refs.bib
+ : @inproceedings{kappes2021asterope
+ :                                  ,
+I'm skipping whatever remains of this entry
+Repeated entry---line 786 of file refs.bib
+ : @article{woodacre2005sgi
+ :                         ,
+I'm skipping whatever remains of this entry
+Warning--entry type for "cudaMallocManaged" isn't style-file defined
+--line 828 of file refs.bib
+Warning--entry type for "Intelarchitecture" isn't style-file defined
+--line 855 of file refs.bib
+Warning--entry type for "Intelskylakearch" isn't style-file defined
+--line 860 of file refs.bib
+Repeated entry---line 976 of file refs.bib
+ : @article{jouppi1993cache
+ :                         ,
+I'm skipping whatever remains of this entry
+Repeated entry---line 986 of file refs.bib
+ : @article{thakur2005optimization
+ :                                ,
+I'm skipping whatever remains of this entry
+Repeated entry---line 996 of file refs.bib
+ : @article{patarasuk2009bandwidth
+ :                                ,
+I'm skipping whatever remains of this entry
+Repeated entry---line 1006 of file refs.bib
+ : @inproceedings{traff2020decomposing
+ :                                    ,
+I'm skipping whatever remains of this entry
+Warning--I didn't find a database entry for "CMAcopy"
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Warning--no key, author in MPICH
+Warning--no author, editor, organization, or key in MPICH
+Warning--to sort, need author or key in MPICH
+Warning--no key, author in OMPI
+Warning--no author, editor, organization, or key in OMPI
+Warning--to sort, need author or key in OMPI
+Warning--no key, author in Intelarchitecture
+Warning--no author, editor, organization, or key in Intelarchitecture
+Warning--to sort, need author or key in Intelarchitecture
+Warning--no key, author in Intelskylakearch
+Warning--no author, editor, organization, or key in Intelskylakearch
+Warning--to sort, need author or key in Intelskylakearch
+Warning--no key, author in OSUMPI
+Warning--no author, editor, organization, or key in OSUMPI
+Warning--to sort, need author or key in OSUMPI
+Warning--no key, author in MVAPICH
+Warning--no author, editor, organization, or key in MVAPICH
+Warning--to sort, need author or key in MVAPICH
+Warning--no key, author in IMPI
+Warning--no author, editor, organization, or key in IMPI
+Warning--to sort, need author or key in IMPI
+Warning--no key, author in MVAPICH2UserGuide
+Warning--no author, editor, organization, or key in MVAPICH2UserGuide
+Warning--to sort, need author or key in MVAPICH2UserGuide
+Warning--no key, author in IMPIOPT
+Warning--no author, editor, organization, or key in IMPIOPT
+Warning--to sort, need author or key in IMPIOPT
+Warning--no key, author in HCOLL
+Warning--no author, editor, organization, or key in HCOLL
+Warning--to sort, need author or key in HCOLL
+Warning--no key, author in BompiWithUCX
+Warning--no author, editor, organization, or key in BompiWithUCX
+Warning--to sort, need author or key in BompiWithUCX
+Warning--no key, author in linuxsource642
+Warning--no author, editor, organization, or key in linuxsource642
+Warning--to sort, need author or key in linuxsource642
+Warning--no key, author in cudaMallocManaged
+Warning--no author, editor, organization, or key in cudaMallocManaged
+Warning--to sort, need author or key in cudaMallocManaged
+Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
+Reallocated global_strs (elt_size=200001) to 20 items from 10.
+Reallocated glb_str_end (elt_size=4) to 20 items from 10.
+Warning--no key, author in BompiWithUCX
+Warning--no key, author in BompiWithUCX
+Warning--no key, author in cudaMallocManaged
+Warning--no key, author in cudaMallocManaged
+Warning--no key, author in HCOLL
+Warning--no key, author in HCOLL
+Warning--no key, author in IMPI
+Warning--no key, author in IMPI
+Warning--no key, author in IMPIOPT
+Warning--no key, author in IMPIOPT
+Warning--no key, author in Intelarchitecture
+Warning--no key, author in Intelarchitecture
+Warning--no key, author in Intelskylakearch
+Warning--no key, author in linuxsource642
+Warning--no key, author in linuxsource642
+Warning--no key, author in MPICH
+Warning--no key, author in MPICH
+Warning--no key, author in MVAPICH
+Warning--no key, author in MVAPICH
+Warning--no key, author in MVAPICH2UserGuide
+Warning--no key, author in MVAPICH2UserGuide
+Warning--no key, author in OMPI
+Warning--no key, author in OMPI
+Warning--no key, author in OSUMPI
+Warning--no key, author in OSUMPI
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Warning--no key, author in BompiWithUCX
+Warning--empty author in BompiWithUCX
+Warning--empty year in BompiWithUCX
+Warning--no key, author in IMPIOPT
+Warning--empty author in IMPIOPT
+Warning--empty year in IMPIOPT
+Warning--no key, author in MVAPICH2UserGuide
+Warning--empty author in MVAPICH2UserGuide
+Warning--empty year in MVAPICH2UserGuide
+Warning--no key, author in HCOLL
+Warning--empty author in HCOLL
+Warning--empty year in HCOLL
+Warning--no key, author in IMPI
+Warning--empty author in IMPI
+Warning--no key, author in MPICH
+Warning--empty author in MPICH
+Warning--no key, author in MVAPICH
+Warning--empty author in MVAPICH
+Warning--no key, author in OMPI
+Warning--empty author in OMPI
+Warning--no key, author in OSUMPI
+Warning--empty author in OSUMPI
+Warning--no key, author in Intelarchitecture
+Warning--empty author in Intelarchitecture
+Warning--no key, author in Intelskylakearch
+Warning--empty author in Intelskylakearch
+Warning--no key, author in cudaMallocManaged
+Warning--empty author in cudaMallocManaged
+Warning--no key, author in linuxsource642
+Warning--empty author in linuxsource642
+Warning--empty publisher in bayatpour2017scalable
+Warning--empty address in bayatpour2017scalable
+Warning--empty publisher in bayatpour2018salar
+Warning--empty address in bayatpour2018salar
+Warning--empty publisher in bienz2019node
+Warning--empty address in bienz2019node
+Warning--empty publisher in 2006Designing
+Warning--empty address in 2006Designing
+Warning--page numbers missing in both pages and numpages fields in 2006Designing
+Warning--empty publisher in chakraborty2017contention
+Warning--empty address in chakraborty2017contention
+Warning--empty publisher in chunduri2018characterization
+Warning--empty address in chunduri2018characterization
+Warning--page numbers missing in both pages and numpages fields in dutta2016vgg
+Warning--empty publisher in friedley2013hybrid
+Warning--empty address in friedley2013hybrid
+Warning--no journal in gallego2016t
+Warning--no number and no volume in gallego2016t
+Warning--page numbers missing in both pages and numpages fields in gallego2016t
+Warning--no number and no volume in garea2013modelling
+Warning--page numbers missing in both pages and numpages fields in garea2013modelling
+Warning--empty publisher in graham2008mpi
+Warning--empty address in graham2008mpi
+Warning--empty publisher in gropp2002mpich2
+Warning--empty address in gropp2002mpich2
+Warning--empty publisher in hashmi2018designing
+Warning--empty address in hashmi2018designing
+Warning--empty publisher in hashmi2019design
+Warning--empty address in hashmi2019design
+Warning--empty address in hennessy2011computer
+Warning--empty publisher in hofmann2016analysis
+Warning--empty address in hofmann2016analysis
+Warning--empty publisher in jain2018framework
+Warning--empty address in jain2018framework
+Warning--empty publisher in jiang2020unified
+Warning--empty address in jiang2020unified
+Warning--empty publisher in jin2005limic
+Warning--empty address in jin2005limic
+Warning--empty publisher in kappes2021asterope
+Warning--empty address in kappes2021asterope
+Warning--empty publisher in li2013numa
+Warning--empty address in li2013numa
+Warning--empty publisher in mamidala2008mpi
+Warning--empty address in mamidala2008mpi
+Warning--empty publisher in mamidala2006efficient
+Warning--empty address in mamidala2006efficient
+Warning--no journal in parsons2015accelerating
+Warning--no number and no volume in parsons2015accelerating
+Warning--page numbers missing in both pages and numpages fields in parsons2015accelerating
+Warning--empty publisher in rus2011automated
+Warning--empty address in rus2011automated
+Warning--empty publisher in sandberg2010reducing
+Warning--empty address in sandberg2010reducing
+Warning--empty publisher in stengel2015quantifying
+Warning--empty address in stengel2015quantifying
+Warning--no number and no volume in targ2016resnet
+Warning--page numbers missing in both pages and numpages fields in targ2016resnet
+Warning--empty publisher in tipparaju2003fast
+Warning--empty address in tipparaju2003fast
+Warning--empty publisher in traff2020decomposing
+Warning--empty address in traff2020decomposing
+Warning--empty publisher in velten2022memory
+Warning--empty address in velten2022memory
+Warning--empty publisher in vienne2014benefits
+Warning--empty address in vienne2014benefits
+Warning--page numbers missing in both pages and numpages fields in woodacre2005sgi
+Warning--empty publisher in wu2005optimizing
+Warning--empty address in wu2005optimizing
+Warning--page numbers missing in both pages and numpages fields in DBLP:journals/corr/abs-2009-02449
+Warning--empty publisher in yoon2011free
+Warning--empty address in yoon2011free
+Warning--empty publisher in zhang2017designing
+Warning--empty address in zhang2017designing
+Warning--page numbers missing in both pages and numpages fields in zinkevich2010parallelized
+You've used 62 entries,
+            5981 wiz_defined-function locations,
+            1803 strings with 30590 characters,
+and the built_in function-call counts, 65869 in all, are:
+= -- 7842
+> -- 1722
+< -- 0
++ -- 589
+- -- 577
+* -- 4448
+:= -- 5850
+add.period$ -- 297
+call.type$ -- 62
+change.case$ -- 410
+chr.to.int$ -- 60
+cite$ -- 281
+duplicate$ -- 6369
+empty$ -- 4522
+format.name$ -- 744
+if$ -- 16271
+int.to.chr$ -- 4
+int.to.str$ -- 1
+missing$ -- 223
+newline$ -- 570
+num.names$ -- 342
+pop$ -- 2917
+preamble$ -- 1
+purify$ -- 882
+quote$ -- 0
+skip$ -- 2257
+stack$ -- 0
+substring$ -- 4782
+swap$ -- 553
+text.length$ -- 0
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 1570
+warning$ -- 168
+while$ -- 320
+width$ -- 0
+write$ -- 1235
+(There were 11 error messages)

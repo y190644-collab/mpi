@@ -1,0 +1,70 @@
+\section{Related Work}
+
+This section focuses on the works related to optimizing collectives on shared-memory multi-core CPUs.
+Three main implementations for collectives on a shared memory node are send/recv, direct shared memory, and direct kernel-assisted collectives.
+
+The default collective implementations of mainstream MPI libraries (e.g., Open MPI~\cite{OMPI}, MPICH~\cite{MPICH}) are built on the send/recv approach. 
+Early mainstream MPI implementations use shared memory for send/recv on the node (ring~\cite{patarasuk2009bandwidth}, Rabenseifner~\cite{thakur2005optimization}, node-aware designs~\cite{bienz2019node}). For a pair of MPI\_Send and MPI\_Recv, the sending process copies the data to a preallocated shared memory, and then the receiving process copies the data to the receiving buffer in a pipelined manner. 
+This procedure involves two data copies~\cite{gropp2002mpich2}. 
+The MPI collectives based on send/recv are portable, easy to deploy, and applicable. 
+Thus this approach is widely used~\cite{OMPI}, yet limited in performance.
+% for different MPI communicators. Thus it is the default collectives setting~\cite{OMPI}. However, the performance is limited by send/recv, which includes the procedures like eager/rendezvous protocol and tag matching, which has no benefit to collectives.
+
+
+To mitigate the issue of copy-ins and copy-outs, 
+kernel modules KNEM~\cite{goglin2013knem}, CMA~\cite{vienne2014benefits}, 
+LiMiC~\cite{jin2005limic}, and XPMEM~\cite{woodacre2005sgi} are used to achieve "zero-copy" for send/recv. 
+%Some collectives are directly based on the kernel modules and use their interface directly to avoid the overhead of send/recv interfaces~\cite{hashmi2018designing,chakraborty2017contention,bayatpour2018salar}. 
+XPMEM is a kernel module that enables a process to expose its virtual address to other processes, allowing user-level unlimited data access and better performance on reduction collectives than other kernel modules~\cite{hashmi2018designing}, which only support kernel-level single-copy. 
+Nonetheless, these kernel modules are required to collect all physical pages of the user buffer, which causes system overhead. 
+Further, deploying such modules requires extra effort from the administrator and is not always available on target systems~\cite{jain2018framework}. 
+In a multi-tenant HPC system, administrators have security concerns when installing external kernels~\cite{didelot2014improving}, 
+where some kernels lack security checks~\cite{goglin2013knem}. 
+%Furthermore, all modules allow direct access to other processes' private data, which may result in inter-NUMA memory access when the work data size is large.
+We also note that some kernel solutions fail to capture the cross-socket memory accesses. 
+
+
+Direct shared memory reduction~\cite{bayatpour2017scalable, jain2018framework} is a third approach 
+that creates a global shared memory for caching intermediate results. 
+This technique is implemented using POSIX or SYSTEM V shared memory,
+ but it introduces redundant copy-in overhead. 
+%This paper proposes a solution to the problem by presenting MA reduction with optimal copy-in overhead. 
+Some prior studies leverage NUMA/Cache/socket information for optimizing 
+collectives~\cite{li2013numa,zhang2017designing,jain2018framework,wu2005optimizing,mamidala2008mpi}. 
+%In this work, we leverage the physical shared/split cache and socket information for optimizing the proposed algorithm. In addition, 
+Hybrid MPI~\cite{li2013numa} uses threads to simulate processes to implement MPI and 
+achieves direct data access between processes, but there are engineering challenges in real-world applications. 
+Therefore, the shared heap~\cite{li2014improved,li2017cache,woodacre2005sgi,friedley2013hybrid} is 
+proposed to preallocate a large section of shared memory and reimplement the \textit{malloc} to allocate data in shared memory. By using the buffers in the shared heap, MPI can directly copy data between processes.
+Besides this, Ownership Passing Interface ~\cite{friedley2013ownership} also achieves direct copy through preallocated shared memory and ownership passing.
+In this case, If the user uses MPI\_Win\_allocate\_shared to allocate memory mapped from IPC, this essentially implements a “zero-copy” mechanism.
+For this, our first optimization of MA reduction won’t provide additional benefits. 
+However, our other optimizations of NUMA-aware communications and cache store optimization are still applicable.
+%Similar to the direct kernel-assisted collectives, the shared heap may incur inter-socket memory access when a process uses another process's data directly. The MA reduction proposed in this paper avoids the issue.
+Additionally, cache-oblivious algorithms~\cite{li2017cache} have been proposed to 
+improve the locality of collectives. But these collective designs do not consider the cache load and dirty data write-back overhead of storing instructions, which can degrade memory access performance. 
+%Therefore, this paper proposes an adaptive non-temporal store to address this issue.
+Different from the prior studies, our work focuses on the shared-memory collectives to address the issues of redundant data movements and inefficient usage of NT stores. 
+
+\section{Discussion}
+
+\cparagraph{Limitations of proposed methods} 
+MA reduction does not delve into the coherent links between processors within the node. The NUMA distance, link bandwidth, and link contention could be considered in the optimization problem.
+Besides, applications may immediately use the results after collective. It may incur limitations to use NT instruction. Applications may have some temporal data for the calculation besides the communication buffers. In such cases, collective NT instruction helps avoid evicting these data from the cache. The case of non-blocking collectives is the same. 
+
+\cparagraph{Heterogeneity and Integration with NCCL}
+Our approach can be easily integrated with the Heterogeneity system to perform collective communications on CPU memory and leverage NCCL to perform collective operations on GPU memory. With the unified CPU-GPU memory space~\cite{cudaMallocManaged}, we can also extend our approach to the GPU memory space and overlap GPU computation and CPU communications.
+
+% Analysis or discussion of how nontemporal data movement can generate both positive and negative interference in the cache would also enhance the work. For example, with blocking collectives the application may immediately consume the result buffer and allocating it in cache can be beneficial. The say may not be true for nonblocking collectives where the application may perform other computation prior to accessing the result buffer.
+
+%Other related works are auto-parameter and auto-algorithm tunning methods~\cite{zheng2019auto,hunold2018autotuning,sikora2016autotuning}.
+%As this paper proposes (socket-aware) MA and CCX-aware reduction algorithms each involve slice size as the parameter and thus could benefit from those auto-turning methods.
+% In ~\cite{zhong2020using,zhong2022using}, the authors use SIMD instruction in X86 and ARM CPU to optimize the calculation overhead in reduction collectives.
+% In addition, there are various types of algorithms and parameters in MPI. Different algorithms have different performances under different settings~\cite{nuriyev2021new}.
+% Thus auto-parameter and auto-algorithm tunning is proposed for MPI collectives and applications~\cite{zheng2019auto,hunold2018autotuning,sikora2016autotuning}.
+
+
+ 
+
+
+

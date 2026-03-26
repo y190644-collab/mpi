@@ -1,0 +1,118 @@
+
+	
+	%START_LATEX
+	
+	\section{ARTIFACT DOI}
+	https://zenodo.org/record/8200161
+	
+	
+	\section{Abstract}
+	This artifact illustrates the procedure to reproduce the experimental
+results presented in the "Optimizing MPI Collectives on Shared Memory Multi-cores" paper.
+This paper presents YHCCL, a high-performance collective communication library focusing on shared memory nodes.
+The YHCCL  can be integrated into Open MPI as a component of the MCA coll framework.
+It can also be run independently based on other MPI implementations by PMPI.
+Both methods are binary compatible for applications.
+The following parts provide instructions on deployment and experiment evaluation.
+	%STOP_LATEX
+	
+	%START_LATEX
+	\section{REPRODUCIBILITY OF EXPERIMENTS}
+	Executing the experiment workflow (including deployment and evaluation) may take about four hours.
+\subsection{Environment}
+	Hardware Requirement: CPU with non-temporal load/store instructions. like the system listed in the Section 6 (AMD EPYC 7452, Intel Xeon Platinum 8163 or Intel Xeon E5-2692 v2).
+	Software Requirement: CentOS Linux release 7.6, GCC-10.2.0, UCX 1.8.0 (optional), Open MPI 4.1.3, OSU MPI benchmark, Pytorch 1.10+torchvision, Horovod 0.20.1.
+\subsection{Deployment Workflow}
+	\begin{enumerate}
+		\item[S0:]  Download YHCCL sources from https://github.com/pengjintao/yh-ccl
+		\item[S1:]  Download Open MPI 4.1.3 sources
+		\item[S2:]  Copy yhccl into directory openmpi-4.1.3/ompi/mca/coll. (the directory name must be yhccl)
+		\item[S3:]  Back to openmpi-4.1.3 and run "./autogen.pl --force"
+		\item[S4:]  ./configure --prefix=ompi-build-dir --enable-mpi-cxx CFLAGS=-O3 CXXFLAGS="-O3 -fpermissive -std=c++11" --enable-mpi1-compatibility
+		\item[S5:]  make -j 16 \& make install
+		\item[S6:] Environment variable settings: 
+		dir=ompi-build-dir
+		
+		export C\_INCLUDE\_PATH=\$C\_INCLUDE\_PATH:\$dir/include
+		
+		export CPLUS\_INCLUDE\_PATH=\$C\_INCLUDE\_PATH:\$dir/include
+		
+		export PATH=\$dir/bin:\$PATH
+		
+		export LD\_LIBRARY\_PATH=\$dir/lib:\$LD\_LIBRARY\_PATH
+		\item[S7:] Check building: which mpicc \& ompi\_info
+		\item[S8:] Check lscpu, make sure the process-core binding is in the right order.
+		\item[S9:] Building OSU MPI Benchmark with " ./configure CC=mpicc CXX=mpicxx \& make -j16".
+	\end{enumerate}
+	
+
+\subsection{Micro-benchmark Workflow}
+This section introduces the same evaluation steps as the paper, which include microbenchmark, MA reduction, adaptive NT store, and application evaluations.
+For benchmark evaluation, the competing baselins includes: 
+\begin{enumerate}
+	\item[0:] Intel MPI 2021.6: https://www.intel.com/content/www/us/en/docs/mpi-library/developer-guide-linux/2021-6/introducing-intel-mpi-library.html
+	\item[1:] MPICH 3.1.4: https://www.mpich.org/
+	\item[2:] Open MPI 4.1.3: https://www.open-mpi.org/
+	\item[3:] MVAPICH 2.3.7:  http://mvapich.cse.ohio-state.edu/downloads/
+	\item[4:] DPML: https://dl.acm.org/doi/abs/10.1145/3126908.3126954
+	\item[5:] RG: https://ieeexplore.ieee.org/abstract/document/8665755
+	\item[6:] XPMEM all-reduce: https://ieeexplore.ieee.org/abstract/document/8425255
+\end{enumerate}
+
+We take all-reduce as an example, and running it on 64 processes for each node. 
+Other interfaces have similar experiment flow.
+\begin{enumerate}
+	\item[S0:]  Enable yhccl: export OMPI\_MCA\_coll\_yhccl\_priority=100
+	\item[S1:]  Disable yhccl: export OMPI\_MCA\_coll\_yhccl\_priority=0
+	\item[S2:]  Correction Test:  mpiexec -n 64 ./osu\_allreduce -c -m 65536:268435456
+	\item[S3:]  Performance evaluation compared with original Open MPI, and other collective implementations
+	
+ 	Disable yhccl and mpiexec -n 64 ./osu\_allreduce -c -m 65536:268435456
+	
+	Enable YHCCL and mpiexec -n 64 ./osu\_allreduce -c -m 65536:268435456
+\end{enumerate}
+\textbf{Expected results:} We see that the YHCCL has 2.38x,1.40x,1.83x,1.73x, 5.21x, 4.60x, and 2.00x speedup on geometry average compared to DPML, RG reduction, Intel MPI 2021.6, MVAPICH2 2.3.7, MPICH 3.1.4, Open MPI 4.1.3, Hashmi's XPMEM on 64-256KB.
+
+\subsection{Evaluate MA reduction \& Adaptive-NT store}
+\begin{enumerate}
+	\item[S0:]  Modify the yhccl\_allreduce.cc, find the function yhccl\_allreduce, change option variable mulit\_leader\_algorithm to choose different reduction algorithms to evaluate.
+	\item[S1:]  Modify option variable using\_non\_temporal to choose whether to use \textit{memmove} or \textit{adaptive-copy}.
+	\item[S2:]  Running the microbenchmark at directory "test/allreduce.cc".
+\end{enumerate}
+\textbf{Expected results:} The MA reduction algorithm has 1.50x,2.20x,2.08x, and 2.37x speedup compared to Ring, DPML, Intel RG, and Rabenseifner all-reduce on 64-256KB. This is because MA reduction has lower \textit{copy-in} overhead and access only local NUMA and shared memory.
+The MA reduction with \textit{adaptive-copy} improves the performance by 28.89\% at max (4MB message) compared to the one using \textit{memmove} all-reduce message and has no loss on smaller messages. This is because \textit{adaptive-copy} accurately switch between temporal and non-temporal instructions.
+
+\subsection{Distributed CNN Application Evaluation}
+\begin{enumerate}
+	\item[S0:]  Install Pytorch binary with "conda install pytorch torchvision torchaudio cpuonly -c pytorch" 
+	\item[S1:]  Install Horovod: 
+	
+	 Setting up Open MPI with yhccl.
+	
+	 HOROVOD\_WITH\_PYTORCH=1 
+	
+	 HOROVOD\_WITH\_MPI=1
+	
+	 pip install horovod
+	\item[S2:]  Evaluation CNN training with Pytorch based on Horovod: 
+	
+	 Enable/Disable yhccl and run pytorch\_synthetic\_benchmark.py
+\end{enumerate}
+
+\textbf{Expected results:}  When running CNN training on two Xeon E5-2692 v2 CPUs with  24 processes, the YHCCL shows a 1.62x speedup compared to the default Open MPI. On multiple nodes, the speedup is almost holding due to the limited performance of the CPU system, and the inter-node communication is overlapped with intra-node communication.
+
+
+\subsection{Mini AMR Application Evaluation}
+\begin{enumerate}
+	\item[S0:]  Install Mini AMR from https://github.com/Mantevo/miniAMR.git
+	\item[S1:]  Run with srun -N 64 -n 4096  miniAMR.x --num\_refine 40000 --num\_tsteps 20 --refine\_freq 1 --npx 16 --npy 16 --npz 16
+\end{enumerate}
+\textbf{Expected results:}  We set refine times to $40000$ to get a large message all-reduce which is the major overhead of the application. The --num\_tsteps is the loop time.
+Finally, we see up to 1.67x speed in application performance.
+
+
+\section{Overall Results}
+		We show that YHCCL outperforms the competing baselines in most test cases for both benchmark and application evaluations. But in small messages ($\le$ 64 KB), the YHCCL often fails on performance.
+	%STOP_LATEX
+
+

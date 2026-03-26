@@ -1,0 +1,37 @@
+\section{\SystemName Implementation} 
+ \label{sec:Implementation}
+We have implemented our optimized collectives (\SystemName) as a component of the Open MPI MCA coll framework.
+\SystemName\footnote{Code available at [\emph{url redacted for double-blind review}].} is an open-source high-performance collective communication library. 
+% This library is hardware-independent.
+We also develop a Profiled MPI (PMPI) version that supports convenient performance profiling.
+We know that there are various coll components in Open MPI,
+and programmers can use the environment variable to enable our optimization via \texttt{OMPI\_MCA\_COLL\_YHCCL\_priority=100}.
+
+% At the algorithm level, we propose the MA reduction algorithm, which minimizes the redundant data movement with an synchronization overhead. 
+% For the slice size $I$ of MA reduction, a small $I$ causes a lot of synchronization overhead, and a larger $I$ may cause shared memory larger than the cache size.
+% In Figure~\ref{YHCCLsoftwarefeatures} which is the overall \SystemName design. 
+For the MA reduction algorithm, we use maximum slice size $I_{max}$ and minimum slice size $I_{min} = Cache\ Line$ to fit 
+the shared memory into the cache and avoid the cache line's false sharing~\cite{hennessy2011computer}.
+The actual slice size is $I=max(min(\frac{s}{p},I_{max}),I_{min})$.
+
+Even though the socket-aware design mitigates the synchronization overhead, it becomes unaffordable as messages get smaller.
+Some current parallel reduction algorithm like \DPML~\cite{bayatpour2017scalable} 
+offers one synchronization with coping all sending buffer to shared memory, 
+but it does not utilize the socket-aware optimizations. 
+%or Core Complexes (CCX) hierarchy for optimization.
+In the AMD ROME architecture, four cores in a CCX share the same physical L3 cache~\cite{velten2022memory}.
+As a result, the two-level parallel reduction in Figure~\ref{YHCCLsoftwarefeatures} is that 
+\SystemName optimizes the current \DPML algorithm with a two-level hierarchy and switches the reduction algorithm to it 
+when the message is too small (e.g., $s \le 256$ KB) to benefit from MA reduction at the algorithm level.
+%The workflow of CCX-aware reduction design is as follows. 
+%Barrier $\rightarrow$ copy all slices to shared memory $\rightarrow$ intra-CCX parallel reduction $\rightarrow$ 
+%barrier $\rightarrow$ inter-CCX reduction $\rightarrow$ barrier.
+% When the message is small (e.g., $s \le 256$ KB), \SystemName switches to the cache-aware parallel reduction algorithm.
+%For all-reduce, broadcast, and all-gather, 
+%\SystemName uses adaptive NT store to avoid the cache load and dirty data write-back overhead.
+%\begin{figure}[!t]
+%    \centering
+%    \includegraphics[width=0.8\linewidth]{./figure/YHCCLarchitecture.pdf}
+%    \caption{\SystemName designs.}
+%    \label{YHCCLsoftwarefeatures}
+%\end{figure}

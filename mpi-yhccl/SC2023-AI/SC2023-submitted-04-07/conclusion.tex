@@ -1,0 +1,28 @@
+
+\section{Conclusion}
+\SystemName is an optimized collective communication library integrated into Open MPI. 
+We observe that there is a large amount of redundant data movements when performing reduction on shared memory, and
+the current pipelined collectives suffer from significant cache load and dirty data write-back overheads for memory writes.
+Based on the shared memory, \SystemName proposes a reduction algorithm 
+with minimal data copies for the sliced reduction problem and adaptively using non-temporal instruction for pipelined collectives.
+\SystemName delivers state-of-the-art performance on shared-memory multi-core CPUs without having privileged access for deployment. 
+% while supporting unprivileged deployment.
+
+%All in all, as the Shared memory collective component SM of the current Open MPI is poorly developed,  we strongly recommend merging \SystemName into Open MPI which will benefit a batch of applications like linear algebra, simulation, and deep learning.
+
+% observation. targets the memory access overhead by optimizing the 
+% This paper redesigns the intra-node collectives with two perpendicular optimizations from the view of memory access.
+% There are redundant data movement in current shared-memory reduction collectives because of the inter-process virtual address isolation.
+% Thus we propose a movement-avoiding algorithm.
+% Through theoretical analysis and performance measurements, 
+% our reduction algorithm reduces memory accesses and performs significantly better than other shared memory algorithms.
+% %Besides, 
+% On the other hand, we observe that the existing pipelined collectives are inefficient in memory access due to RFO overhead.
+% Thus, we propose a fine-grained NT store optimization.
+% It directly uses non-temporal stores and prefetch intrinsic to optimize large message collectives.
+% We also propose theoretical formulas of calculating the boundary message size of a "large message" to achieve runtime adaptive implementation switching.
+% The optimization achieves nearly 100\% of data access efficiency through measurements and analysis.
+% %The authors 
+% We also implement these two designs as an MCA component of Open MPI (\SystemName). 
+% The experimental results show that \SystemName performs well than state-of-the-art on microbenchmarks as well as real applications. 
+%other MPI implementations and original Open MPI on microbenchmarks and real applications.

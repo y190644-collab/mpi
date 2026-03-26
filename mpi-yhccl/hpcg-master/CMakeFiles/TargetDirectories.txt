@@ -1,0 +1,3 @@
+/mnt/d/工作空间/mpi-yhccl/hpcg-master/CMakeFiles/rebuild_cache.dir
+/mnt/d/工作空间/mpi-yhccl/hpcg-master/CMakeFiles/edit_cache.dir
+/mnt/d/工作空间/mpi-yhccl/hpcg-master/CMakeFiles/xhpcg.dir

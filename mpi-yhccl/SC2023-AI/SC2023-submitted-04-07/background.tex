@@ -1,0 +1,229 @@
+
+
+%\section{Background and Overview}
+\section{Background and Motivation}
+\label{observation}
+
+
+%在开始前，我们需要定义数据访问量，数据访问带宽和数据访问效率。
+\subsection{Background} 
+On shared memory nodes, the performance of MPI collective is heavily impacted by memory access, as their arithmetic intensity is typically low~\cite{DBLP:journals/corr/abs-2009-02449}. 
+For this reason, our work focuses on optimizing the memory access of intra-node MPI collectives at both the algorithm and implementation levels, with particular attention to reduction and pipelined collectives such as \texttt{reduce-scatter}, \texttt{reduce}, \texttt{all-reduce}, \texttt{broadcast}, and \texttt{all-gather}.
+
+To measure the impact of memory access, we consider two important metrics: \textbf{data access volume} and \textbf{data access bandwidth}. 
+Data access volume (DAV) represents the amount of data loaded and stored during a collective operation on a computing node, 
+while data access bandwidth (DAB) indicates the data loaded and stored per unit of time. 
+
+% PJT:对访存效率的分析需要以更合理更公认的模型分析。备选: ECM 模型1
+% Furthermore, we evaluate the efficiency of data access by comparing the measured data access bandwidth to the maximum theoretical bandwidth of the hardware. This comparison allows us to gauge the \textbf{data access efficiency}, which is a critical factor in achieving optimal performance. A higher ratio between measured and theoretical bandwidth indicates a more efficient data access strategy.
+
+Most operating systems implement \textbf{inter-process address isolation}, which isolates the memory space among processes. 
+In this paper, we use the term \textbf{local memory} to refer to the memory buffer that is located in a process's own address space. Conversely, \textbf{remote memory} refers 
+to memory buffers that are in other processes' address spaces. One approach to enable processes to share data within their own memory space is to use a 
+\textbf{shared memory} mechanism provided by the operating system. 
+With shared memory, multiple processes can communicate with each other by reading from or writing to shared memory locations.
+In \textbf{shared memory} collectives, there are terms \textbf{copy-in} and \textbf{copy-out} to describe the operations of moving data between a process' local and the shared memory. Specifically, \textbf{copy-in} refers to the transfer of data from local memory to shared memory, while \textbf{copy-out} describes the opposite process of moving data from shared memory back to a process's local memory.
+We use \textbf{V} to represent the data access volume of the copy operation, including both copy-ins and copy-outs.
+
+As an alternative to the shared memory approach, the kernel-assisted single-copy mechanisms (e.g., LiMiC~\cite{jin2005limic}, KNEM~\cite{goglin2013knem}, 
+Cross Memory Attach (CMA)~\cite{vienne2014benefits}, and XPMEM~\cite{woodacre2005sgi}) have been investigated to design MPI collective operations,
+which use specialized kernel modules to map a process's address space into other processes. 
+In this way, each process can directly access the address space of other processes.
+% Some reduction collectives based on kernel modules like XPMEM have the advantage in \textbf{data access volume} but may not in \textbf{data access bandwidth}.
+But the privileged installation, security issues, and registration overhead limit their deployments on production systems~\cite{jain2018framework, goglin2013knem, didelot2014improving}. 
+Thus, we focus on optimizing collectives based on the shared memory approach. 
+
+
+\begin{figure}[!t]
+\centering
+\subfloat[][RG reduction with three processes (Ra, Rb, and Rc).]
+{
+\includegraphics[width=1\linewidth]{./figure/tree_reduce}
+\label{tree_R}
+} 
+\vspace{-0.4cm}
+\setlength{\abovecaptionskip}{0pt}
+\subfloat[][DPML reduction with three processes (Ra, Rb, and Rc).]%\textcolor{blue}{\ftp}]
+{
+\includegraphics[width=0.8\linewidth]{./figure/DPML_reduce_scatter}
+% \label{ring_RS}
+\label{DPML_RS}
+} %\vspace{-3mm}
+\setlength{\abovecaptionskip}{0pt}
+% \subfloat[][Hashmi's XPMEM-based reduction with three processes (Ra, Rb, and Rc).]
+% {
+% \includegraphics[width=0.25\linewidth]{./figure/ipdps18_XPMEM_allreduce}
+% \label{ipdps18_XPMEM_allreduce}
+% } 
+% \setlength{\abovecaptionskip}{0pt}
+%\vspace{-2mm}
+\caption{Workflows of MPI reduction collectives.} %
+\label{fig:ring_tree}
+\vspace{-2mm}
+\end{figure}
+
+
+\subsection{Observations and Motivations}
+Our work is motivated by two observations, the first is the redundant data movements for the commonly used MPI reduction operation,  
+and the second is the ineffective use of non-temporal instructions for memory optimizations. 
+The two issues limit the memory access performance of current state-of-the-art collectives.
+
+
+\begin{figure}[t]
+    %\vspace{-0.4cm}
+    \centering
+    \includegraphics[width=0.9\linewidth]{./figure/MA_core_idea.pdf}
+    \vspace{-0.4cm}
+    %\caption{Our core idea of reordering the reduction sequence.}
+    \caption{Different process-reduction binding of the reduction of slices $\{a_0,b_0,c_0\}$ on shared memory. $Ra:+$ represents a reduction operation executed by rank $a$. The red arrow represents a data copy from local memory to shared memory, the blue dotted arrow represents a data load or store, and the $SHM$ denotes the shared memory buffers. }
+    %As a data copy needs both load and store, the copy data access volume $V$ of design a/b/c is $6\cdot I$/$4\cdot I$/$2\cdot I$.}
+    \vspace{-0.4cm}
+    \label{MAcoreidea}
+    % \vspace{-0.2cm}
+\end{figure}
+
+\cparagraph{Redundant data movements} 
+Reduction operations on shared memory are used in MPI collective implementations of mainstream MPI libraries, including MPICH and Open MPI~\cite{MPICH, OMPI}. 
+Before the reduction calculation, a \textit{copy-in} procedure is performed to copy data from the sending buffer to shared memory. 
+For the \RG pipelined tree reduction algorithm~\cite{jain2018framework} shown in Figure~\ref{tree_R}, the children processes copy the entire sending buffers to the shared buffer 
+before the reduction step.
+Because the reduction rank $b$ cannot directly access the data in the sending buffers of ranks $a$ and $c$, ranks $a$ and $c$ first have to copy data into shared memory.
+Similarly, for the \DPML reduction algorithm~\cite{bayatpour2017scalable} in Figure~\ref{DPML_RS}, three processes reduce the data concurrently, 
+each requiring the data from the other two processes.
+%As a result, \DPML directly copy all sending buffers.
+We find the redundant data copies are caused by the fact that the reduction processes use the data from the other process's sending buffers,
+and should be minimized whenever possible.
+
+Figure~\ref{MAcoreidea} shows the redundant data movements and optimization opportunities.
+For three processes shared memory reduction, we divide each sending buffer $a$, $b$, and $c$ into three slices of size $I$ and show the different reduction orders of the first slice $\{a_0, b_0,c_0\}$. For the reduction of other slices, the situation is the same.
+Figure~\ref{MAcoreidea}a represents the \DPML parallel reduction~\cite{bayatpour2017scalable}, 
+%which copies the entire sending buffer to shared memory and then starts reduction.
+%Rank $a$ is responsible for the reduction of the slice $0$ in each sending buffer.
+where there are three red arrows for this design, with $V = 6\cdot I$.
+Figure~\ref{MAcoreidea}b represents the pipelined \RG tree reduction,
+%where the parent rank $a$ is responsible for reductions, and the children rank $b$ and $c$ have to copy the slices to the shared memory before reduction.
+where there are two red arrows, with $V = 4\cdot I$.
+Figure~\ref{MAcoreidea}c shows a better design that ranks $b$ and $a$ collaborate to finish the reduction of the slice $0$.
+In the first step, rank $c$ copies the slice $c_0$ to shared memory, and then rank $b$ performs $b_0+c_0$.
+As $b_0$ is suited in the private memory of rank $b$, we have not to copy this slice. 
+%copying this slice is unnecessary. 
+After that, rank $a$ reads the operands in shared memory and takes $a_0$ for reduction.
+Thus, this design has only one red arrow, with $V = 2\cdot I$.
+%For the reduction of other data slices, the situation is the same.
+% reduction processes have the same copy DAV.
+Our work aims to find a shared memory reduction algorithm for minimizing the \textit{copy-in} overhead.
+
+%\cparagraph{Expensive inter-socket memory accesses} 
+%Figure~\ref{DPML_RS} shows that \DPML copies the entire sending buffers from a process's private memory to shared memory, and then the other processes read a part of the data for reduction.  
+%As the shared memory pages are often allocated in the NUMA nearby their first touched CPUs~\cite{talbot1998stable}, 
+%there may incur inter-socket memory accesses when referring to the shared memory in a multi-socket system. 
+%There exists the same issue for some kernel-assisted approaches. 
+%For Hashmi's XPMEM-based all-reduce algorithm~\cite{hashmi2018designing}, data has to be moved across sockets.
+%That is, a message is divided into multiple pieces. 
+%Each process is responsible for reducing and broadcasting a row, 
+%and the private memory is allocated in the NUMA, which is closer to the CPU core. 
+%This may also incur inter-NUMA memory accesses when a process reads or writes remote memory. 
+%To summarize, both shared memory and kernel-assisted collectives may suffer from expensive inter-socket memory accesses.
+%We aim to minimize the inter-socket memory accesses in this work. 
+
+
+
+\cparagraph{Ineffective use of non-temporal instructions}
+%命题A
+For pipelined collectives, a large message is chunked into slices and then moved from one process to another in a pipelined fashion~\cite{gallego2016t, thakur2005optimization, bayatpour2018salar}.
+%命题B
+On shared-memory multi-cores, the message passing between processes depends on the \textit{data copy} primitive~\cite{gallego2016t}, 
+which is typically implemented as \textit{memmove} or \textit{memcpy} in the C library~\cite{tipparaju2003fast,jain2018framework}.
+%命题D (A and B -> D)
+%It means that there are multiple copy operations on the node.
+
+%小片case
+%For small data slices, 
+As we have mentioned, the collective operations based on shared memory have operations of \textit{copy-in} and \textit{copy-out}.
+For \textit{copy-out} in all-reduce, we have to copy the reduction result from shared memory to receiving buffers~\cite{bayatpour2017scalable,jain2018framework}. 
+Figure~\ref{SHMBCASTTEST} shows the copy-out overhead, where
+each rank copies the $256$MB data from shared memory to its private buffer with different slice sizes.
+%to simulate the behavior of pipelined collective.
+%命题 C, C->E,
+%For \textit{memmove}, if the slice size is smaller than a certain threshold~\cite{rus2011automated,kappes2021asterope}, it chooses not to use the non-temporal instruction.
+%D and E -> G
+We see that, for the slice smaller than $2$MB, the overhead is significantly larger than using a larger slice with both ICC and GCC compilers due to the \textit{copy-out} with \textit{memmove} does not use non-temporal memory access~\cite{rus2011automated,kappes2021asterope}.
+% This is because the \textit{copy-out} does not use non-temporal memory access~\cite{rus2011automated,kappes2021asterope}. 
+
+% This is because the \textit{copy-out} with \textit{memmove} does not use non-temporal memory access~\cite{rus2011automated,kappes2021asterope}. 
+
+
+%大片case
+%C ->F 
+%Even if the pipelined collective algorithm uses a larger slice size to leverage NT instruction, the \textit{copy-in} becomes another problem. 
+For large messages, it is straightforward to use NT stores, but we note that it is not the case for the \textit{copy-in} operation. 
+%F -> G    
+After moving the data slice onto the shared memory (i.e., \textit{copy-in}), the data will be used again in the near future.
+In this case, bypassing the cache with NT stores cannot utilize the cache bandwidth when loading the data again.
+%A and B and C->G
+Therefore, the prior pipelined collectives will suffer a loss in performance for either small or large data slices.
+This performance gap results from the ineffective use of non-temporal instructions, which motivates us to design a new adaptive strategy to use them.
+% The collective operations based on shared memory have two basic operations: \textit{copy-in} and \textit{copy-out}.
+% For \textit{copy-out}, the broadcast stage copies the reduction result from shared memory to receiving buffers~\cite{bayatpour2017scalable,jain2018framework}. 
+% Figure~\ref{SHMBCASTTEST} shows the time overhead of copying various data slices.
+% Each rank copies the $256$ MB data from shared memory to its private buffer with different slice sizes to simulate the behavior of pipelined collective.
+% When the slice size is smaller than $2$MB, the copy-out overhead is significantly larger than a large slice for both ICC and GCC compilers.
+% This is because the slice size is smaller than a certain threshold~\cite{rus2011automated,kappes2021asterope} and 
+% %命题C
+% \textit{memmove} chooses not to use the non-temporal instruction.
+
+% Even if the pipelined collective algorithm uses a larger slice size to leverage NT instruction, the \textit{copy-in} becomes another problem. 
+% After the \textit{copy-in} copies the slice onto the shared memory, the data will be used again in the near future.
+% In this case, bypassing the cache with NT stores cannot utilize the cache bandwidth when loading the data again.
+% %Similarly, for Hashmi's XPMEM-based all-reduce algorithm, each rank simultaneously copies a slice with size $\frac{s}{p}$ to the receiving buffers after reduction.
+% %For a large $s$ and process number $p$, the $\frac{s}{p}$ may be smaller than the threshold, and \textit{memcpy} choose not to use the NT instructions to avoid RFO overhead.
+% %As a result, the prior pipelined collectives with \textit{memmove} for data copy are ineffective in using NT instruction
+% %because there is little information passing from the algorithm to data copy implementation.
+% % As a result,  the pipelined collectives witch using \textit{memmove} in different places, message size, slice size, and process number is ineffective using NT instruction. 
+% We believe that this performance gap results from the ineffective use of non-temporal instructions, which motivates us to design a new adaptive strategy to use them.
+
+
+% PREVIOUS version:
+% Pipelined designs have been widely used in collective implementations, where
+% a large message is chunked into slices and then moved from one process to another in a pipelined fashion~\cite{gallego2016t, thakur2005optimization, bayatpour2018salar}.
+% On shared-memory multi-cores, the message passing between processes depends on the primitive operation (i.e., \textit{data copy}~\cite{gallego2016t}), which is typically implemented as \textit{memmove} or \textit{memcpy} in the C library~\cite{tipparaju2003fast,jain2018framework}.
+% However, we observe that the current implementation of the primitive operations \textit{memmove} or \textit{memcpy} in the C library does not match the data access patterns in the pipelined collectives.
+% For example, there are \textit{copy-out} and \textit{copy-in} in the pipelined all-reduce algorithm based on shared memory.
+% For \textit{copy-out}, there is a broadcast stage that copes the reduction result from shared memory to receiving buffers~\cite{bayatpour2017scalable,jain2018framework}. 
+% %We measure its time overhead on the NodeA (described in Section~\ref{Experimentalsetup}, EPYC 7452 x2) with $64$ processes and a $256$ MB buffer in shared memory.
+% Figure~\ref{SHMBCASTTEST} shows the time overhead of copying various data slices.
+% Each rank copies the $256$ MB data from shared memory to its private buffer with different slice sizes to simulate the behavior of pipelined collective.
+% One the one hand, when the slice size is larger than $2$ MB, the broadcast overhead drops significantly for both ICC and GCC compilers.
+% This is because the slice size exceeds a certain threshold~\cite{rus2011automated,kappes2021asterope}, and 
+% the copy operations such as \textit{memmove} will switch on the NT store to avoid the cache load overhead.
+% One the other hand, even if the pipelined collective algorithm uses larger slices slice to leverage NT instruction, the \textit{copy-in} becomes another problem. 
+% It is because, after the \textit{copy-in} that copying the slice onto the shared memory, the data will be used again in the near future.
+% In this case, using the NT store, which bypasses the cache, do not utilize the cache bandwidth when loading the data again.
+% \FIXME{Similarly, In Hashmi's XPMEM-based all-reduce algorithm, each rank simultaneously copies a slice with size $\frac{s}{p}$ to the receiving buffers after reduction.
+% For a large process number $p$ or a smaller message size $s$, the copy data may be less than the threshold, and using current \textit{memcpy} may cause a performance downgrade. @pjt: we cannot reach a conclusion of "Ineffective use of non-temporal instructions". }
+% current pipelined collectives with \textit{memcpy} for data copy are ineffective using NT instruction.
+% \textit{We believe that this performance gap results from the ineffective use of non-temporal instructions, which motivates us to design a new adaptive strategy to use them.}
+
+
+
+%Besides the broadcast in all-reduce, we believe that many pipelined collectives with heavy use of memory copy will suffer from this.
+%}{Change the XPMEM performance variance to Shared memory copy performance variance of broadcast in all reduce}
+% with 256 MB L3 cache Each process copies data to the receive buffer in parallel.
+% Note that the bandwidth is calculated by dividing
+% the data access volume $(3+2)\cdot s \cdot (p-1)$ (sum of reduction and broadcast) by the execution time.
+% The measured bandwidth results are shown in Figure~\ref{SHMBCASTTEST}.
+% When $s<1$ MB, the data access bandwidth increases because the ratio of synchronization overhead becomes smaller.
+% However, on $s=2$ MB, the work data size of the whole all-reduce algorithm is $2\times 64\times 2 MB=256 MB$, which is the size of the L3 cache. In this case, the cache cannot hold the entire working data, and the RFO overhead will decrease the effective memory bandwidth when storing data back to the off-chip memories.
+% When $s\ge128$ MB, the bandwidth suddenly grows
+%}
+
+\begin{figure}[!t]
+    \vspace{-0.2cm}
+    \centering
+    \includegraphics[width=0.8\linewidth]{./figure/NodeA_SHM_BCAST_downgrade.pdf}
+    \vspace{-0.4cm}
+    \caption{The copy-out overhead for reduction (NODEA, 64 cores).}
+    \vspace{-0.4cm}
+    \label{SHMBCASTTEST}
+    % \vspace{-0.2cm}
+\end{figure}
